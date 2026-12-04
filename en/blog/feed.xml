@@ -7,6 +7,18 @@
   <description>Ideas, notes and discoveries.</description>
   <language>en</language>
   <item>
+    <title>The OWASP Top 10 for LLM Applications 2026, risk by risk</title>
+    <link>https://faroukelmak.vercel.app/en/blog/owasp-top-10-llm-2026/</link>
+    <guid>https://faroukelmak.vercel.app/en/blog/owasp-top-10-llm-2026/</guid>
+    <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+    <description>OWASP has published the 2026 edition of its Top 10 risks for LLM applications. The ten risks explained simply, and placed on the path of a request, from the user's question to the output.</description>
+    <category>AI Security</category>
+    <category>OWASP</category>
+    <category>LLM</category>
+    <category>RAG</category>
+    <category>Agents</category>
+  </item>
+  <item>
     <title>LangChain middleware explained with two concrete examples</title>
     <link>https://faroukelmak.vercel.app/en/blog/langchain-middleware/</link>
     <guid>https://faroukelmak.vercel.app/en/blog/langchain-middleware/</guid>
