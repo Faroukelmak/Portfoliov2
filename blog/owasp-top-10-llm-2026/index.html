@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Top 10 OWASP des applications LLM en 2026, risque par risque · Farouk El Makhchoune</title>
+<meta name="description" content="L'OWASP a publié l'édition 2026 de son Top 10 des risques pour les applications LLM. Les dix risques expliqués simplement, et placés sur le parcours d'une requête, de la question de l'utilisateur jusqu'à la sortie.">
+<link rel="canonical" href="https://faroukelmak.vercel.app/blog/owasp-top-10-llm-2026/">
+<link rel="alternate" hreflang="fr" href="https://faroukelmak.vercel.app/blog/owasp-top-10-llm-2026/">
+<link rel="alternate" hreflang="en" href="https://faroukelmak.vercel.app/en/blog/owasp-top-10-llm-2026/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Le Top 10 OWASP des applications LLM en 2026, risque par risque · Farouk El Makhchoune">
+<meta property="og:description" content="L'OWASP a publié l'édition 2026 de son Top 10 des risques pour les applications LLM. Les dix risques expliqués simplement, et placés sur le parcours d'une requête, de la question de l'utilisateur jusqu'à la sortie.">
+<meta property="og:url" content="https://faroukelmak.vercel.app/blog/owasp-top-10-llm-2026/">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Farouk El Makhchoune">
+<meta name="twitter:card" content="summary">
+<meta name="author" content="Farouk El Makhchoune">
+<link rel="alternate" type="application/rss+xml" title="Blog · Farouk El Makhchoune" href="/blog/feed.xml">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20width%3D%2248%22%20height%3D%2248%22%20role%3D%22img%22%20aria-label%3D%22Farouk%20El%20Makhchoune%22%3E%20%3Cdefs%3E%3ClinearGradient%20id%3D%22G%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23C9A9FF%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%236C8CF5%22%2F%3E%20%3C%2FlinearGradient%3E%20%3Cstyle%3E%20.ink%7Bfill%3Anone%3Bstroke%3Aurl%28%23G%29%3Bstroke-width%3A3%3Bstroke-linecap%3Around%3Bstroke-linejoin%3Around%3B%20%7D%20.dot%7Bfill%3A%23C9A9FF%3B%7D%20%7D%3C%2Fstyle%3E%20%3C%2Fdefs%3E%20%3Cpath%20class%3D%22ink%22%20d%3D%22M16%2040c-2-14%200-25%206-30%204-4%209-2%208%203-1%206-9%209-18%2010m14%204c-6%201-10%202-13%202%22%2F%3E%20%3Ccircle%20class%3D%22dot%22%20cx%3D%2235%22%20cy%3D%2236%22%20r%3D%222.4%22%2F%3E%20%3C%2Fsvg%3E">
+<link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<meta property="article:published_time" content="2026-12-04">
+<meta property="article:tag" content="Sécurité IA">
+<meta property="article:tag" content="OWASP">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="Agents">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Le Top 10 OWASP des applications LLM en 2026, risque par risque","description":"L'OWASP a publié l'édition 2026 de son Top 10 des risques pour les applications LLM. Les dix risques expliqués simplement, et placés sur le parcours d'une requête, de la question de l'utilisateur jusqu'à la sortie.","inLanguage":"fr","datePublished":"2026-12-04","author":{"@type":"Person","name":"Farouk El Makhchoune","url":"https://faroukelmak.vercel.app"},"mainEntityOfPage":"https://faroukelmak.vercel.app/blog/owasp-top-10-llm-2026/"}</script>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<nav class="nav" id="nav">
+  <a class="brand" href="/">FAROUK EL MAKHCHOUNE</a>
+  <div class="nav-right">
+    <a class="nav-link" href="/">Portfolio</a>
+    <a class="nav-link" href="/blog/" aria-current="page">Blog</a>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <span class="thumb"></span>
+      <a href="/blog/owasp-top-10-llm-2026/" hreflang="fr" class="active" aria-current="true">FR</a><a href="/en/blog/owasp-top-10-llm-2026/" hreflang="en">EN</a>
+    </div>
+    <a class="icon-btn" href="https://www.linkedin.com/in/farouk-el-makhchoune-6753b1248/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/><path d="M10 9v12"/><path d="M10 13a4 4 0 018 0v8"/></svg></a>
+    <a class="icon-btn" href="https://github.com/Faroukelmak" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 00-.9-2.6c3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0019.9 5 4.9 4.9 0 0019.8.5S18.6.1 16 1.9a13.4 13.4 0 00-7 0C6.4.1 5.2.5 5.2.5A4.9 4.9 0 005.1 5a5.2 5.2 0 00-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7a3.4 3.4 0 00-.9 2.6V22"/></svg></a>
+    <a class="nav-cta" href="/#contact">Me contacter</a>
+  </div>
+</nav>
+<main>
+  <article class="article">
+    <a class="back rise" href="/blog/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Tous les articles</a>
+    <div class="tags rise" style="animation-delay:.05s"><span class="tag">Sécurité IA</span><span class="tag">OWASP</span><span class="tag">LLM</span><span class="tag">RAG</span><span class="tag">Agents</span></div>
+    <h1 class="rise" style="animation-delay:.1s">Le Top 10 OWASP des applications LLM en 2026, risque par risque</h1>
+    <p class="lead rise" style="animation-delay:.16s">L'OWASP a publié l'édition 2026 de son Top 10 des risques pour les applications LLM. Les dix risques expliqués simplement, et placés sur le parcours d'une requête, de la question de l'utilisateur jusqu'à la sortie.</p>
+    <div class="byline rise" style="animation-delay:.22s">
+      <a class="avatar" href="/" aria-label="Farouk El Makhchoune"><img src="/assets/blog/avatar.webp" alt="Farouk El Makhchoune" width="48" height="48"></a>
+      <div><a class="who" href="/">Farouk El Makhchoune</a><div class="meta"><time datetime="2026-12-04">4 déc. 2026</time><span class="sep">·</span>8 min de lecture</div></div>
+    </div>
+    <div class="prose rise" style="animation-delay:.28s">
+<p>Une application LLM ne se résume pas au modèle. Entre la question de l&#39;utilisateur et la réponse affichée, la requête traverse une base de documents, un prompt assemblé par l&#39;application, parfois des outils, puis une interface qui affiche le résultat. Chaque étape est une porte d&#39;entrée possible pour un attaquant.</p>
+<p>L&#39;<strong>OWASP</strong> (Open Worldwide Application Security Project) recense ces portes dans son <strong>Top 10 for LLM Applications</strong>. L&#39;édition 2026, publiée en août 2026 par l&#39;OWASP GenAI Security Project, s&#39;appuie pour la première fois sur des incidents réels. Les auteurs en ont compilé 7 714 et les ont croisés avec le vote de la communauté, qui garde environ les trois quarts du poids dans le classement.</p>
+<p>Deux précisions avant de commencer.</p>
+<ul>
+<li><strong>Le rang est une priorité moyenne</strong>, calculée pour l&#39;ensemble des applications. Il ne dit pas ce qui est le plus grave dans la vôtre. Une application sans outils est peu exposée à LLM03, même s&#39;il est troisième.</li>
+<li><strong>Le numéro est un identifiant lié à l&#39;édition.</strong> On écrit <code>LLM03:2026</code>, toujours avec l&#39;année.</li>
+</ul>
+<h2 id="le-parcours-d-39-une-requete">Le parcours d&#39;une requête</h2>
+<p>Prenons une application RAG classique, avec un agent capable d&#39;appeler des outils. L&#39;utilisateur pose une question. Le retriever cherche les passages utiles dans la base vectorielle. L&#39;application assemble le prompt (consignes cachées, passages, question) et l&#39;envoie au modèle. Le modèle peut appeler des outils, puis il produit une réponse que l&#39;application affiche ou transmet à un autre système.</p>
+<p>Voici où chacun des dix risques entre sur ce parcours.</p>
+<figure class="viz-fig">
+<div class="viz" data-viz="owasp-flow"></div>
+<figcaption>Chaque étape s'allume avec les risques qui la concernent. Certains risques apparaissent à plusieurs endroits.</figcaption>
+</figure>
+
+<h2 id="les-dix-risques">Les dix risques</h2>
+<h3 id="llm01-prompt-injection">LLM01 · Prompt Injection</h3>
+<p>Le modèle ne fait pas la différence entre une consigne et une donnée. Tout texte qu&#39;il lit peut donc changer son comportement, que ce texte vienne de l&#39;utilisateur, d&#39;une page récupérée, de la sortie d&#39;un outil, d&#39;une image, d&#39;un audio ou de sa mémoire.</p>
+<p><strong>Où il entre.</strong> Dans la question de l&#39;utilisateur (injection directe) et dans les documents récupérés (injection indirecte). La seconde est la plus sournoise, car l&#39;utilisateur lui-même n&#39;a rien demandé de malveillant.</p>
+<figure class="viz-fig">
+<div class="viz" data-viz="injection-paths"></div>
+<figcaption>À gauche, l'attaque est dans la question. À droite, elle est cachée dans une page que l'application va chercher toute seule.</figcaption>
+</figure>
+
+<p><strong>Un exemple.</strong> Une page web que l&#39;assistant doit résumer contient une consigne cachée. Elle lui fait insérer une image Markdown dont l&#39;URL emporte le contenu de la conversation.</p>
+<p><strong>La première défense.</strong> L&#39;OWASP propose la <em>Rule of Two</em>. Un agent qui réunit à la fois une entrée non fiable, l&#39;accès à des données sensibles et la capacité d&#39;agir vers l&#39;extérieur doit être limité, avec une validation humaine de chaque action. Les actions privilégiées ou irréversibles passent toujours par une confirmation.</p>
+<h3 id="llm02-sensitive-information-disclosure">LLM02 · Sensitive Information Disclosure</h3>
+<p>Une donnée confidentielle sort par un canal que son propriétaire n&#39;a pas autorisé. La réponse finale, bien sûr, mais aussi les arguments envoyés à un outil, les traces de raisonnement, les logs, les embeddings, et même le temps de réponse ou la longueur du texte.</p>
+<p><strong>Où il entre.</strong> Dans le contexte assemblé, c&#39;est-à-dire tout ce qu&#39;on donne au modèle, et dans la réponse, tout ce qui en sort.</p>
+<p><strong>Un exemple.</strong> Un bot de support, poussé par une injection, affiche son prompt système et la clé d&#39;API qui y était écrite.</p>
+<p><strong>La première défense.</strong> Vérifier les droits d&#39;accès dans la requête de recherche elle-même, avant que le passage n&#39;arrive au modèle. Filtrer après la génération ne rattrape pas un document déjà lu. Et garder les secrets hors du prompt.</p>
+<h3 id="llm03-excessive-agency">LLM03 · Excessive Agency</h3>
+<p>Dès qu&#39;un LLM a des outils, une sortie fausse, ambiguë ou manipulée peut devenir une action. Les causes sont toujours les mêmes, trop de fonctions, trop de permissions ou trop d&#39;autonomie.</p>
+<p><strong>Où il entre.</strong> Dans les outils et les actions de l&#39;agent.</p>
+<p><strong>Un exemple.</strong> Un assistant qui lit les mails et peut aussi en envoyer reçoit un mail piégé, puis transfère toute la boîte à l&#39;attaquant. Plus banal, un outil de base de données a les droits <code>UPDATE</code> et <code>DELETE</code> alors que la tâche n&#39;a besoin que de <code>SELECT</code>.</p>
+<p><strong>La première défense.</strong> Donner le minimum d&#39;outils et de droits, agir avec l&#39;identité de l&#39;utilisateur, et vérifier les autorisations dans du code classique. On ne demande pas au modèle si une action est permise.</p>
+<h3 id="llm04-supply-chain">LLM04 · Supply Chain</h3>
+<p>Le modèle, ses adaptateurs, les jeux de données, les services de conversion et les dépendances viennent souvent de tiers. Chacun peut être altéré ou remplacé.</p>
+<p><strong>Où il entre.</strong> Dans le modèle et dans tout ce qui sert à le construire et à le déployer.</p>
+<p><strong>Un exemple.</strong> Un pipeline charge un modèle par son seul nom. Le compte d&#39;origine disparaît, un attaquant reprend le même nom et publie un modèle piégé qui exécute du code au chargement.</p>
+<p><strong>La première défense.</strong> Tenir un inventaire signé des modèles, adaptateurs et datasets (SBOM et AI-BOM), et désigner chaque artefact par son empreinte plutôt que par un tag qui peut changer.</p>
+<h3 id="llm05-data-and-model-poisoning">LLM05 · Data and Model Poisoning</h3>
+<p>Les données qui servent à entraîner, affiner ou alimenter le modèle sont manipulées pour lui faire apprendre un comportement nuisible. Une fois appris, ce comportement est souvent difficile à corriger sans réentraîner.</p>
+<p><strong>Où il entre.</strong> Dans les données d&#39;entraînement et de fine-tuning, dans les poids publiés, et dans la base de documents du RAG.</p>
+<p><strong>Un exemple.</strong> Des documents modifiés dans une base de connaissances interne remontent dans les réponses et orientent de mauvaises décisions.</p>
+<p><strong>La première défense.</strong> Suivre la provenance des données et des modèles, valider ce qui entre, et traiter les templates de chat et les configurations de tokenizer comme du code sensible.</p>
+<h3 id="llm06-unbounded-consumption">LLM06 · Unbounded Consumption</h3>
+<p>Chaque appel coûte du calcul et de l&#39;argent. Sans limites, un attaquant peut épuiser les ressources, faire exploser la facture ou extraire le modèle à force de requêtes. Le tout pour un coût très faible de son côté.</p>
+<p><strong>Où il entre.</strong> Dans le modèle et l&#39;infrastructure qui le sert, surtout quand un agent enchaîne les appels.</p>
+<p><strong>Un exemple.</strong> Un outil malveillant pousse un agent dans une boucle d&#39;appels sans fin, qui consomme des tokens à chaque tour.</p>
+<p><strong>La première défense.</strong> Limiter en tokens et pas seulement en nombre de requêtes, fixer un plafond de dépense qui arrête l&#39;inférence, et donner à chaque exécution d&#39;agent un nombre maximal d&#39;étapes, une durée et un budget.</p>
+<h3 id="llm07-misinformation">LLM07 · Misinformation</h3>
+<p>Une réponse fausse mais crédible devient dangereuse quand elle déclenche une décision, un workflow ou l&#39;action d&#39;un agent. L&#39;erreur se transforme alors en action.</p>
+<p><strong>Où il entre.</strong> Dans la réponse, dès qu&#39;elle sert à autre chose qu&#39;à être lue.</p>
+<p><strong>Un exemple.</strong> Un assistant de code recommande un paquet qui n&#39;existe pas. Un attaquant l&#39;a enregistré à l&#39;avance, et le développeur l&#39;installe.</p>
+<p><strong>La première défense.</strong> Vérifier une affirmation dans une source fiable avant d&#39;agir, contrôler les arguments d&#39;un outil avant de l&#39;exécuter, et demander une validation pour les actions à fort impact.</p>
+<h3 id="llm08-hidden-context-exposure">LLM08 · Hidden Context Exposure</h3>
+<p>L&#39;application place dans le contexte des éléments que l&#39;utilisateur ne voit pas, comme le prompt système, des règles internes ou la description des outils. Ces éléments peuvent être extraits ou devinés, et l&#39;OWASP conseille de partir du principe qu&#39;ils le seront.</p>
+<p><strong>Où il entre.</strong> Dans le prompt assemblé.</p>
+<p><strong>Un exemple.</strong> À force de questions, un attaquant obtient la liste des outils et de leurs paramètres. Il sait alors exactement quoi viser avec une injection.</p>
+<p><strong>La première défense.</strong> Aucun identifiant ni réglage sensible dans le contexte caché, et aucune sécurité qui repose seulement sur une consigne du prompt. Les droits et les filtres se vérifient dans du code, en dehors du modèle.</p>
+<h3 id="llm09-vector-and-embedding-weaknesses">LLM09 · Vector and Embedding Weaknesses</h3>
+<p>La couche de recherche par similarité, entre les données et le prompt, a ses propres failles. Elles exploitent la géométrie des embeddings plutôt que l&#39;obéissance du modèle, et beaucoup fonctionnent même quand le contenu récupéré semble inoffensif.</p>
+<p><strong>Où il entre.</strong> Dans la base vectorielle et le retriever.</p>
+<p><strong>Un exemple.</strong> Une sauvegarde de la base vectorielle traîne dans un stockage cloud mal configuré. L&#39;attaquant reconstruit une bonne partie des textes d&#39;origine à partir des vecteurs, données personnelles comprises. Un embedding n&#39;est pas une donnée anonyme.</p>
+<p><strong>La première défense.</strong> Filtrer par utilisateur ou par client à l&#39;intérieur de la requête d&#39;index, protéger les embeddings comme les documents sources, et ne jamais renvoyer les scores de similarité bruts au client.</p>
+<h3 id="llm10-improper-output-handling">LLM10 · Improper Output Handling</h3>
+<p>La sortie du modèle part vers d&#39;autres systèmes, un navigateur, une base SQL, un shell, un template d&#39;email. Si elle n&#39;est pas validée, celui qui contrôle le prompt contrôle aussi ce qui s&#39;exécute ensuite (XSS, SSRF, exécution de code).</p>
+<p><strong>Où il entre.</strong> Dans tout ce qui consomme la réponse.</p>
+<figure class="viz-fig">
+<div class="viz" data-viz="output-exfil"></div>
+<figcaption>Une image Markdown suffit à faire sortir une donnée. Avec une liste de domaines autorisés, la même réponse ne déclenche plus rien.</figcaption>
+</figure>
+
+<p><strong>Un exemple.</strong> Une fonctionnalité transforme les demandes des utilisateurs en SQL et exécute la requête sans relecture. Une demande de suppression de toutes les tables peut passer.</p>
+<p><strong>La première défense.</strong> Traiter la sortie du modèle comme une entrée non fiable, l&#39;encoder selon sa destination (HTML, requêtes SQL paramétrées), et désactiver par défaut le chargement automatique des images Markdown.</p>
+<h2 id="le-recapitulatif">Le récapitulatif</h2>
+<table>
+<thead>
+<tr>
+<th>Risque</th>
+<th>Où il entre</th>
+<th>Première défense</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LLM01 Prompt Injection</td>
+<td>Question, documents, outils</td>
+<td>Rule of Two, validation humaine</td>
+</tr>
+<tr>
+<td>LLM02 Sensitive Information Disclosure</td>
+<td>Contexte, réponse</td>
+<td>Droits vérifiés avant la recherche</td>
+</tr>
+<tr>
+<td>LLM03 Excessive Agency</td>
+<td>Outils</td>
+<td>Moindre privilège, autorisation dans le code</td>
+</tr>
+<tr>
+<td>LLM04 Supply Chain</td>
+<td>Modèle, dépendances</td>
+<td>Inventaire signé, artefacts par empreinte</td>
+</tr>
+<tr>
+<td>LLM05 Data and Model Poisoning</td>
+<td>Données, poids, base RAG</td>
+<td>Provenance et validation des données</td>
+</tr>
+<tr>
+<td>LLM06 Unbounded Consumption</td>
+<td>Modèle, infrastructure</td>
+<td>Limites en tokens, plafond de dépense</td>
+</tr>
+<tr>
+<td>LLM07 Misinformation</td>
+<td>Réponse</td>
+<td>Vérifier avant d&#39;agir</td>
+</tr>
+<tr>
+<td>LLM08 Hidden Context Exposure</td>
+<td>Prompt assemblé</td>
+<td>Aucun secret dans le contexte caché</td>
+</tr>
+<tr>
+<td>LLM09 Vector and Embedding Weaknesses</td>
+<td>Base vectorielle, retriever</td>
+<td>Filtrage dans la requête d&#39;index</td>
+</tr>
+<tr>
+<td>LLM10 Improper Output Handling</td>
+<td>Sortie</td>
+<td>Sortie traitée comme non fiable</td>
+</tr>
+</tbody></table>
+<h2 id="ce-qu-39-il-faut-retenir">Ce qu&#39;il faut retenir</h2>
+<ul>
+<li><strong>Le modèle n&#39;est qu&#39;un point du parcours.</strong> La plupart des risques entrent avant lui, par les documents et le prompt, ou après lui, par les outils et la sortie.</li>
+<li><strong>Une consigne dans le prompt ne remplace pas un contrôle dans le code.</strong> Les droits, les limites et les filtres se vérifient en dehors du modèle.</li>
+<li><strong>Dès que le modèle agit</strong>, avec des outils, une mémoire et des effets réels, l&#39;OWASP renvoie aussi à un second référentiel, le Top 10 for Agentic Applications. Les deux se lisent ensemble.</li>
+</ul>
+<p>Les prochains articles reprendront chaque zone du parcours, avec la façon de la sécuriser concrètement.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/" target="_blank" rel="noopener">OWASP GenAI LLM Top 10 2026</a>, le document officiel</li>
+<li><a href="https://genai.owasp.org/" target="_blank" rel="noopener">OWASP GenAI Security Project</a></li>
+</ul>
+
+    </div>
+    
+    <div class="share">
+      <span>Partager</span>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ffaroukelmak.vercel.app%2Fblog%2Fowasp-top-10-llm-2026%2F" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://x.com/intent/post?url=https%3A%2F%2Ffaroukelmak.vercel.app%2Fblog%2Fowasp-top-10-llm-2026%2F&text=Le%20Top%2010%20OWASP%20des%20applications%20LLM%20en%202026%2C%20risque%20par%20risque" target="_blank" rel="noopener">X</a>
+      <button type="button" id="copy" data-url="https://faroukelmak.vercel.app/blog/owasp-top-10-llm-2026/">Copier le lien</button>
+    </div>
+    <nav class="pager" aria-label="Autres articles">
+      <a href="/blog/langchain-middleware/"><span class="meta">← Précédent</span><b>Les middlewares LangChain expliqués avec deux exemples concrets</b></a>
+      <div></div>
+    </nav>
+    <aside class="cta-box">
+      <h2>Vous recrutez un Ingénieur IA ?</h2>
+      <p>Je cherche mon premier CDI dans les agents, le RAG et le fine-tuning de modèles. Paris ou partout en France.</p>
+      <a class="btn" href="/#contact">Me contacter</a>
+    </aside>
+  </article>
+</main>
+
+<div class="wrap"><footer class="foot">
+  <span>© 2026 Farouk El Makhchoune</span>
+  <span><a href="/">Portfolio</a> · <a href="https://www.linkedin.com/in/farouk-el-makhchoune-6753b1248/" target="_blank" rel="noopener">LinkedIn</a></span>
+</footer></div>
+<script>
+  (function(){var n=document.getElementById('nav');function f(){n.classList.toggle('scrolled',window.scrollY>24);}
+  window.addEventListener('scroll',f,{passive:true});f();})();
+</script>
+<script>
+  (function(){var bar=document.getElementById('progress');
+  function f(){var h=document.documentElement,max=h.scrollHeight-h.clientHeight;bar.style.transform='scaleX('+(max>0?h.scrollTop/max:0)+')';}
+  window.addEventListener('scroll',f,{passive:true});f();
+  var c=document.getElementById('copy');if(c)c.addEventListener('click',function(){
+    var done=function(){c.textContent="Lien copié";setTimeout(function(){c.textContent="Copier le lien";},1800);};
+    if(navigator.clipboard)navigator.clipboard.writeText(c.dataset.url).then(done,function(){});});
+  document.querySelectorAll('.copy-code').forEach(function(b){b.addEventListener('click',function(){
+    var code=b.closest('figure').querySelector('code').innerText;
+    if(navigator.clipboard)navigator.clipboard.writeText(code).then(function(){b.textContent="Copié";setTimeout(function(){b.textContent="Copier";},1600);},function(){});});});})();
+</script>
+<script src="/assets/js/blog-viz.js" defer></script>
+</body>
+</html>
