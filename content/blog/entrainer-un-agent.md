@@ -1,170 +1,111 @@
 ---
-title: Comment on entraîne un agent IA, expliqué avec le cours de Hugging Face
+title: Comment on apprend à un modèle à utiliser des outils
 date: 2026-12-11
-excerpt: Un agent ne produit pas une réponse mais une boucle d'appels d'outils. Ce que ça change pour l'entraînement, de la trace au masque de loss, et ce que donne un premier fine-tuning sur des traces d'un modèle plus fort.
-tags: [Agents, Post-training, SFT, Hugging Face]
+excerpt: Un modèle qui cherche sur le web ou appelle une API ne fait en réalité qu'écrire du texte. Comment on lui apprend à bien le faire, expliqué simplement avec le cours de Hugging Face sur l'entraînement des agents.
+tags: [Agents, LLM, Post-training, Hugging Face]
 ---
 
-Hugging Face a ouvert un cours gratuit, le [Training Agents Course](https://huggingface.co/learn/training-agents-course/unit0/introduction), sur une question que beaucoup d'équipes se posent après avoir branché un LLM à des outils. Le modèle se débrouille, mais pas assez bien. Comment le rendre meilleur **dans sa propre boucle d'agent**, et pas seulement sur des réponses isolées ?
+Quand un assistant IA cherche sur le web, lance du code ou consulte votre agenda, on a l'impression qu'il « agit ». En réalité, un modèle de langage ne sait faire qu'une chose, écrire du texte. Alors comment les grands labos arrivent-ils à des modèles qui utilisent des outils correctement, plusieurs fois de suite, et qui se rattrapent quand ça rate ?
 
-Cet article reprend les idées des unités publiées à ce jour (0 à 2) et les explique pas à pas. Les chiffres viennent tous du cours.
+Hugging Face vient d'ouvrir un cours gratuit sur ce sujet, le [Training Agents Course](https://huggingface.co/learn/training-agents-course/unit0/introduction). Cet article en reprend le principe, sans code, avec un exemple du quotidien.
 
-## Pourquoi entraîner son propre agent
+## Le modèle n'exécute rien, il demande
 
-On peut très bien utiliser un gros modèle par API. Le cours cite trois raisons de faire autrement.
+Prenons un assistant qui a accès à un outil météo. Vous lui demandez si vous devez prendre un parapluie demain à Lyon.
 
-- Les données ne doivent pas sortir, ou le modèle doit tourner en local.
-- À gros volume, un petit modèle coûte beaucoup moins cher par token.
-- Sur une tâche étroite, un petit modèle entraîné peut égaler un grand modèle généraliste.
+Le modèle ne va pas sur un site météo. Il écrit simplement, dans un format convenu, une phrase du genre « je veux appeler l'outil météo avec la ville Lyon ». C'est un programme autour du modèle qui lit cette demande, appelle vraiment le service météo, puis recolle le résultat dans la conversation.
 
-## Le post-training en deux phrases
+Ce programme autour s'appelle le **harness**. Le modèle plus son harness forment ce qu'on appelle un **agent**. Quand on dit qu'on entraîne un agent, on ne touche ni au harness ni aux outils. On change uniquement le modèle, pour qu'il écrive de meilleures demandes et de meilleures réponses.
 
-Un modèle **pré-entraîné** a lu énormément de texte et sait prédire le token suivant. Il sait continuer un texte, mais il ne suit pas les instructions et n'utilise pas d'outils de façon fiable.
+## Un agent ne répond pas une fois, il boucle
 
-Le **post-training** regroupe tout ce qui vient après et le transforme en assistant capable de résoudre des tâches. Trois méthodes dominent, le fine-tuning supervisé (SFT), la distillation et l'apprentissage par renforcement (RL). Les vrais modèles les combinent dans l'ordre qui leur convient.
-
-## Ce qui change avec un agent
-
-Un modèle de chat répond une fois, et cette réponse est l'exemple d'entraînement. Un agent travaille en boucle. Il appelle un outil, lit le résultat, décide de la suite, et recommence jusqu'à répondre sans appeler d'outil.
-
-L'exemple fil rouge du cours est un petit agent de code. Le modèle est [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), les tâches viennent de MBPP (environ 1 000 petits exercices Python avec des tests), et le seul outil est `run_python`, qui exécute du code dans une session Python persistante.
+Un chatbot classique reçoit une question et répond. Un agent, lui, enchaîne les étapes. Il demande un outil, lit le résultat, décide de la suite, et recommence jusqu'à pouvoir répondre.
 
 <figure class="viz-fig">
 <div class="viz" data-viz="agent-rollout"></div>
-<figcaption>Le premier essai plante, le modèle lit l'erreur et la corrige. La note n'arrive qu'à la toute fin.</figcaption>
+<figcaption>Le premier appel échoue à cause d'une faute de frappe. Le modèle lit l'erreur, corrige, puis répond.</figcaption>
 </figure>
 
-Le deuxième appel ne redéfinit pas `is_not_prime`, et pourtant ça marche. La fonction avait été créée avant l'erreur et la session la garde, donc importer `math` suffisait.
+Tout cet échange, de la question à la réponse finale, s'appelle une **trace**. C'est la matière première de l'entraînement. On n'apprend plus au modèle à donner une bonne réponse, on lui apprend à mener une bonne trace du début à la fin.
 
-## Le vocabulaire, une fois pour toutes
+Remarquez aussi quand arrive la note. On ne sait si l'agent a bien travaillé qu'à la toute fin, quand on vérifie sa réponse. Cette idée va compter plus loin.
 
-Les mots autour des agents sont utilisés de façon floue. Le cours fixe un sens pour chacun.
+## Point de départ, un modèle qui sait juste écrire
 
-| Terme | Ce que c'est dans l'exemple |
-|---|---|
-| Modèle | Qwen3-1.7B, du texte en entrée et du texte en sortie, rien d'autre |
-| Scaffolding | Le prompt de la tâche et la description de l'outil `run_python` |
-| Harness | La boucle qui appelle le modèle, exécute ses appels d'outil et décide quand s'arrêter (six tours au plus) |
-| Environnement | Le serveur qui exécute le code et lance les tests à la fin |
-| Rollout | Une exécution de l'agent sur une tâche, du début à la réponse |
-| Trajectoire | L'enregistrement de ce rollout, avec chaque message et chaque résultat d'outil |
-| Trace | Une trajectoire stockée, en général dans un dataset d'entraînement |
-| Récompense | La part des tests passés par la fonction finale |
+Tout commence par le **pré-entraînement**. Le modèle lit une énorme quantité de texte et apprend à deviner le mot suivant. À ce stade, il sait continuer une phrase, mais il ne sait ni suivre une consigne ni utiliser un outil de façon fiable.
 
-Entraîner un agent, au sens du cours, veut dire mettre à jour **les poids du modèle** pour qu'il fasse mieux dans ce harness. Le scaffolding, le harness et l'environnement ne bougent pas.
+Tout ce qui vient après s'appelle le **post-training**. C'est là qu'on lui apprend à être un assistant, puis un agent. Les modèles que vous utilisez au quotidien passent tous par cette étape, souvent plusieurs fois.
 
-## La trace vue par le code, puis par le modèle
+## Le modèle apprend seulement de ses propres lignes
 
-Côté code, une trace est une simple liste de messages. La définition de l'outil est passée à part.
+Pendant l'entraînement, on montre au modèle des traces complètes. Mais toutes les lignes ne se valent pas. La question de l'utilisateur et la réponse de l'outil météo n'ont pas été écrites par le modèle. Il doit apprendre à les **lire**, pas à les inventer.
 
-```python
-messages = [
-    {"role": "user",
-     "content": "Task: Write a function to find the shared elements "
-                "from the given two lists."},
-    {"role": "assistant", "content": "", "tool_calls": [{
-        "type": "function",
-        "function": {
-            "name": "run_python",
-            "arguments": {"code": "def similar_elements(a, b):\n"
-                                  "    return tuple(set(a) & set(b))"},
-        },
-    }]},
-    {"role": "tool", "content": "(4, 5)\n"},
-    {"role": "assistant",
-     "content": "The function returns the shared elements."},
-]
-```
-
-Le modèle, lui, ne voit jamais cette liste. Le **chat template** de son tokenizer la transforme en une seule chaîne de texte, qu'on obtient avec `tokenizer.apply_chat_template(messages, tools=tools, tokenize=False)`.
-
-```output Ce que le modèle reçoit (simplifié)
-<|im_start|>system
-# Tools ... run_python ...<|im_end|>
-<|im_start|>user
-Task: Write a function to find the shared elements ...<|im_end|>
-<|im_start|>assistant
-<tool_call>{"name": "run_python", "arguments": {...}}</tool_call><|im_end|>
-<|im_start|>user
-<tool_response>(4, 5)</tool_response><|im_end|>
-<|im_start|>assistant
-The function returns the shared elements.<|im_end|>
-```
-
-Trois détails comptent pour l'entraînement. Les outils deviennent une partie du prompt système. Un appel d'outil n'est que du texte JSON entre deux balises, que le harness doit parser. Et le résultat de l'outil revient **dans un tour `user`**, alors que le modèle ne l'a pas écrit.
-
-## Apprendre seulement de ce que le modèle a écrit
-
-Si on entraîne sur toute la chaîne, le modèle apprend aussi à « écrire » les résultats de l'outil, ce qui n'a pas de sens. Il doit apprendre à les lire.
-
-La solution s'appelle le **masque de loss**. On garde tout le texte en entrée, mais l'erreur n'est calculée que sur les tokens produits par l'assistant.
+On fait donc une chose simple. Le modèle reçoit toute la conversation, mais on ne le corrige que sur les lignes qu'il a lui-même écrites.
 
 <figure class="viz-fig">
 <div class="viz" data-viz="loss-mask"></div>
-<figcaption>Sur les 321 tokens de cette trace, seuls les 79 écrits par le modèle servent à l'entraînement.</figcaption>
+<figcaption>Les lignes en violet sont celles sur lesquelles le modèle est corrigé. Le reste sert de contexte.</figcaption>
 </figure>
 
-Les 79 tokens n'incluent même pas les en-têtes de rôle, que le template ajoute tout seul. Le reste (prompt système, tâche, résultat de l'outil) sert uniquement de contexte.
+Sans ça, le modèle finirait par inventer lui-même des résultats d'outil, par exemple annoncer qu'il pleut sans avoir rien demandé. Dans l'exemple du cours, sur une trace de 321 tokens, seuls 79 servent à corriger le modèle.
 
-## Trois façons d'apprendre, une seule forme
+## Trois façons d'apprendre
 
-Toutes les méthodes du cours suivent le même schéma. Des rollouts produisent des trajectoires, et un trainer s'en sert pour mettre à jour les poids. Ce qui change, c'est qui fait les rollouts et quel signal arrive avec.
+Pour comprendre les trois grandes méthodes, imaginez un apprenti cuisinier.
+
+- Il peut **regarder un chef** cuisiner et refaire exactement les mêmes gestes. C'est le fine-tuning supervisé, ou SFT.
+- Il peut **cuisiner lui-même** pendant que le chef, à côté, lui dit à chaque geste ce que lui aurait fait. C'est la distillation.
+- Il peut **cuisiner seul** et recevoir une note quand le plat est servi. C'est l'apprentissage par renforcement, ou RL.
 
 <figure class="viz-fig">
 <div class="viz" data-viz="training-signals"></div>
-<figcaption>En SFT on recopie un modèle plus fort, en distillation on suit ses probabilités, en RL le modèle apprend de ses propres essais notés.</figcaption>
+<figcaption>Les trois méthodes ont la même forme. Ce qui change, c'est qui fait la tâche et d'où vient la leçon.</figcaption>
 </figure>
 
-Le RL soulève un problème propre aux agents. La note n'arrive qu'après le dernier tour, et un seul chiffre ne dit pas quel tour a aidé. Savoir à quelle étape attribuer le mérite s'appelle le problème de **credit assignment**.
+Les grands labos combinent ces méthodes. Un modèle passe souvent par une phase d'imitation, puis par du renforcement, parfois en plusieurs tours, et les petits modèles sont souvent distillés à partir de grands.
 
-## Première méthode, le SFT sur les traces d'un professeur
+## Comment on fabrique les exemples à imiter
 
-Écrire des centaines de traces multi-tours à la main serait long et cher. Le raccourci est de laisser un modèle plus fort faire la tâche et d'enregistrer ce qu'il fait. La recette tient en trois étapes.
+Pour la première méthode, il faut des milliers de traces réussies. Les écrire à la main serait interminable. L'astuce est de faire travailler un modèle plus gros et plus fort, et d'enregistrer ce qu'il fait.
 
-**Étape A, choisir un professeur.** Le cours prend [Qwen3-32B](https://huggingface.co/Qwen/Qwen3-32B), qui obtient 0,873 dans ce harness, contre environ 0,49 pour Qwen3-1.7B. Sa licence Apache 2.0 autorise l'entraînement sur ses sorties, ce qui n'est pas le cas de toutes les API commerciales.
-
-**Étape B, le faire tourner dans le même harness.** Même prompt, même outil, même limite de six tours. Les traces ressemblent alors exactement aux runs qu'on veut obtenir de l'élève.
-
-**Étape C, ne garder que les bons runs.** Chaque problème a des tests. Une trace n'est gardée que si tous passent. C'est le **rejection sampling**.
+Dans le cours, un gros modèle (Qwen3-32B) résout des petits exercices de programmation, et chaque exercice vient avec des tests automatiques. On lui fait tenter chaque exercice quatre fois, et on ne garde que les essais qui passent tous les tests.
 
 <figure class="viz-fig">
 <div class="viz" data-viz="rejection-sampling"></div>
-<figcaption>464 problèmes d'entraînement, 4 tentatives chacun. Sur 1 856 tentatives, 1 380 passent tous les tests et forment le dataset.</figcaption>
+<figcaption>464 exercices, 4 essais chacun. Sur 1 856 essais, 1 380 réussissent et deviennent les exemples à imiter.</figcaption>
 </figure>
 
-Les problèmes d'entraînement et ceux d'évaluation viennent de splits différents de MBPP. Si l'évaluation fuitait dans les traces, le score monterait sans que le modèle progresse.
+Ce tri s'appelle le **rejection sampling**. Les tests jouent le rôle d'un correcteur automatique. C'est pour ça que le code est un terrain d'entraînement idéal, on sait toujours vérifier si la réponse est juste.
 
-## Le résultat, et ce qu'il cache
+## Ce que ça donne, et ce que ça cache
 
-Après environ cinq minutes d'entraînement sur ces 1 380 traces, l'élève passe de 0,480 à 0,719. Le gain est de +0,239, avec un intervalle à 95 % entre +0,194 et +0,283. Il comble environ 60 % de l'écart avec son professeur.
+Un petit modèle (Qwen3-1.7B) est ensuite entraîné à imiter ces 1 380 traces. Le score mesure la part des tests réussis. Avant, le petit modèle était à environ 48 %. Après à peine cinq minutes d'entraînement, il passe à environ 72 %. Le gros modèle, lui, est à 87 %. Le petit a donc rattrapé une bonne partie de son retard.
 
-```output Évaluation dans le même job, 257 problèmes
-Qwen3-1.7B (base)      0.480
-Qwen3-1.7B après SFT   0.719
-gain                  +0.239   [+0.194, +0.283]
-problèmes             139 mieux, 23 moins bien, 95 identiques
-```
+Le cours montre aussi deux effets moins visibles.
 
-Deux mesures supplémentaires montrent ce que le score seul ne dit pas.
+**Il se rattrape moins bien après une erreur.** Le modèle entraîné se trompe moins souvent, mais quand il se trompe, il corrige moins bien qu'avant. La raison est logique. Le gros modèle se trompait rarement, donc presque aucun exemple ne montrait comment se relever d'une erreur. On apprend mal ce qu'on n'a jamais vu.
 
-**La récupération après erreur baisse.** Le modèle entraîné fait moins d'erreurs d'outil, mais quand il en fait une, il la corrige moins souvent. Le modèle de base récupère dans 26 à 33 % des cas selon les jobs, le modèle SFT dans 13 à 22 %. La raison est dans les données. Le professeur se trompe rarement, et seulement 4,7 % des traces gardées contiennent une erreur. L'élève n'a presque jamais vu comment se rattraper.
+**Il oublie un peu le reste.** Sur des problèmes de maths qu'il n'a jamais revus pendant l'entraînement, son score baisse légèrement. Se spécialiser a un coût, et il faut le mesurer.
 
-**Le modèle oublie un peu ailleurs.** Sur GSM8K, des problèmes de maths jamais vus pendant l'entraînement, le score passe de 0,838 à 0,796. Mesurer ce qu'on n'a pas entraîné fait partie de l'évaluation.
+C'est exactement pour ça que les labos ne s'arrêtent pas à l'imitation. Avec le renforcement, le modèle apprend de **ses propres essais**, erreurs comprises.
 
-Le cours insiste sur une règle simple. Le modèle de base et le modèle entraîné s'évaluent **dans le même job**, sur des problèmes mis de côté, avec le même harness. D'un job à l'autre, un même modèle peut bouger de quelques centièmes sans rien changer.
+## Pourquoi la note à la fin complique tout
+
+En renforcement, l'agent ne reçoit sa note qu'une fois la tâche terminée. Pensez à un match de football gagné 1 à 0. On sait que l'équipe a gagné, mais quelle passe, vingt minutes plus tôt, a vraiment fait la différence ?
+
+C'est le même problème pour un agent qui a fait dix appels d'outils avant de répondre. Trouver quelles étapes méritent le crédit s'appelle le **credit assignment**, et c'est l'une des grandes difficultés de l'entraînement des agents. Les unités suivantes du cours y sont consacrées, avec un environnement isolé pour chaque essai de l'agent.
 
 ## Les trois méthodes côte à côte
 
-| | SFT | Distillation | RL |
+| | Imiter (SFT) | Être corrigé (distillation) | Essayer (RL) |
 |---|---|---|---|
 | A besoin d'un modèle plus fort | :yes: | :yes: | :no: |
-| A besoin d'une récompense | :no: | :no: | :yes: |
-| Le modèle apprend de ses propres essais | :no: | :yes: | :yes: |
-| Signal pour chaque token | :yes: | :yes: | :no: |
-| Unité du cours | 2 | 3 | 4 à 6 |
+| A besoin d'une note automatique | :no: | :no: | :yes: |
+| Le modèle apprend de ses propres erreurs | :no: | :yes: | :yes: |
+| La leçon arrive à chaque mot | :yes: | :yes: | :no: |
 
-## La suite du cours
+## Pour aller plus loin
 
-Les unités 3 à 7 arrivent progressivement. Distillation on-policy, RL avec GRPO, environnements multi-tours sur de l'analyse de données, entraînement à grande échelle à travers un vrai harness d'agent, puis un projet final sur Qwen3.5-2B.
+Le cours de Hugging Face publie ses unités au fur et à mesure. Les prochaines couvrent la distillation, le renforcement, et l'entraînement sur des tâches plus longues, comme analyser des fichiers de données. Les exercices tournent sur les machines de Hugging Face, donc pas besoin de GPU chez soi.
 
-Tous les exercices tournent sur les HF Jobs, donc sans GPU personnel. Lire le cours est gratuit, faire tous les exercices des unités 1 à 6 coûte environ 21 à 22,50 dollars de calcul. Un certificat Fundamentals valide un modèle entraîné qui gagne au moins 0,03 sur le modèle de base.
+Si vous retenez une seule chose, retenez celle-ci. Un modèle qui utilise des outils n'a rien de magique. Il a vu énormément de traces, il a été corrigé sur ses propres lignes, et il a été noté sur le résultat final.
