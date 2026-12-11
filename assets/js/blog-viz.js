@@ -2,7 +2,8 @@
  * Animated explainers for blog articles.
  * In Markdown:  <div class="viz" data-viz="agent-loop"></div>
  * Available:    agent-loop, summarization, human-in-the-loop,
- *               text-to-object, schema-flow, nested, validation-gate, labels-vs-check
+ *               text-to-object, schema-flow, nested, validation-gate, labels-vs-check,
+ *               agent-rollout, loss-mask, rejection-sampling, training-signals
  * Labels follow <html lang>. With prefers-reduced-motion the final state is shown, no animation.
  */
 (function () {
@@ -275,8 +276,117 @@
     });
   }
 
+  /* ------------------------------------------------------------ 9. agent rollout (training agents) */
+  function agentRollout(root) {
+    var lane = el('div', 'vz-hitl vz-roll');
+    var rows = [
+      ['', ICON.user, L('Tâche', 'Task'), L('Écris une fonction qui repère les nombres non premiers', 'Write a function that identifies non-prime numbers')],
+      ['', ICON.bot, L('Modèle', 'Model'), '<code>run_python(def is_not_prime(n) ... math.sqrt(n) ...)</code>'],
+      ['err', ICON.tool, L('Outil', 'Tool'), '<code>NameError: name \'math\' is not defined</code>'],
+      ['', ICON.bot, L('Modèle', 'Model'), '<code>run_python(import math ...)</code>'],
+      ['ok', ICON.tool, L('Outil', 'Tool'), '<code>False True</code>'],
+      ['', ICON.bot, L('Modèle', 'Model'), L('La fonction marche sur les exemples', 'The function works on the examples')],
+    ];
+    var cards = rows.map(function (r) {
+      var c = el('div', 'vz-card ' + r[0], '<span class="vz-ic">' + r[1] + '</span><div><small>' + r[2] + '</small>' + r[3] + '</div>');
+      lane.appendChild(c); return c;
+    });
+    var rew = el('div', 'vz-card vz-reward', '<span class="vz-ic">' + ICON.check + '</span><div><small>' + L('Récompense', 'Reward') +
+      '</small>' + L('Les tests cachés tournent après le dernier tour', 'The hidden tests run after the last turn') + '</div>');
+    lane.appendChild(rew);
+    var tag = el('div', 'vz-note', '');
+    root.append(lane, tag);
+    loop(root, async function () {
+      cards.concat(rew).forEach(function (c) { c.classList.remove('in', 'live'); }); tag.textContent = '';
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.add('in', 'live'); await wait(i === 2 ? 1400 : 950); cards[i].classList.remove('live');
+      }
+      tag.textContent = L('Ces six messages forment la trajectoire', 'These six messages form the trajectory');
+      await wait(1300);
+      rew.classList.add('in', 'live'); await wait(2400); rew.classList.remove('live');
+    });
+  }
+
+  /* ------------------------------------------------------------ 10. loss mask */
+  function lossMask(root) {
+    var lines = [
+      ['ctx', '&lt;|im_start|&gt;system', '# Tools ... run_python ...'],
+      ['ctx', '&lt;|im_start|&gt;user', 'Task: Write a function to find the shared elements ...'],
+      ['mdl', '&lt;|im_start|&gt;assistant', '&lt;tool_call&gt;{"name": "run_python", ...}&lt;/tool_call&gt;'],
+      ['ctx', '&lt;|im_start|&gt;user', '&lt;tool_response&gt;(4, 5)&lt;/tool_response&gt;'],
+      ['mdl', '&lt;|im_start|&gt;assistant', 'The function returns the shared elements.'],
+    ];
+    var box = el('div', 'vz-mask');
+    var ls = lines.map(function (l) {
+      var r = el('div', 'vz-mline ' + l[0], '<span class="h">' + l[1] + '</span><span class="b">' + l[2] + '</span>');
+      box.appendChild(r); return r;
+    });
+    var legend = el('div', 'vz-mleg', '<span class="k mdl"></span>' + L('appris', 'trained on') + '<span class="k ctx"></span>' + L('contexte, ignoré par la loss', 'context, skipped by the loss'));
+    var note = el('div', 'vz-note', '');
+    root.append(box, legend, note);
+    loop(root, async function () {
+      box.classList.remove('masked'); legend.classList.remove('in'); note.textContent = '';
+      ls.forEach(function (x) { x.classList.remove('in'); });
+      for (var i = 0; i < ls.length; i++) { ls[i].classList.add('in'); await wait(650); }
+      note.textContent = L('Le modèle ne voit que ce texte', 'The model only sees this text');
+      await wait(1500);
+      box.classList.add('masked'); legend.classList.add('in');
+      note.textContent = L('79 tokens appris sur 321', '79 tokens trained on out of 321');
+      await wait(3200);
+    });
+  }
+
+  /* ------------------------------------------------------------ 11. rejection sampling */
+  function rejectionSampling(root) {
+    var head = el('div', 'vz-head');
+    var count = el('span', 'vz-count'); var rule = el('span', 'vz-rule', '464 ' + L('problèmes', 'problems') + ' × <b>4</b>');
+    head.append(count, rule);
+    var grid = el('div', 'vz-dots');
+    var N = 48, FAIL = [3, 9, 14, 17, 22, 27, 30, 35, 38, 41, 44, 47];
+    var dots = [];
+    for (var i = 0; i < N; i++) { var d = el('span', 'vz-dot'); grid.appendChild(d); dots.push(d); }
+    var note = el('div', 'vz-note', '');
+    root.append(head, grid, note);
+    var setC = function (html) { count.innerHTML = html; };
+    loop(root, async function () {
+      dots.forEach(function (d) { d.className = 'vz-dot'; }); note.textContent = ''; setC('<b>0</b> ' + L('tentatives', 'attempts'));
+      for (var i = 0; i < N; i++) { dots[i].classList.add('in'); if (i % 4 === 3) { setC('<b>' + Math.round((i + 1) / N * 1856) + '</b> ' + L('tentatives', 'attempts')); await wait(70); } }
+      note.textContent = L('Le professeur Qwen3-32B a tenté chaque problème 4 fois', 'The Qwen3-32B teacher tried each problem 4 times');
+      await wait(1400);
+      dots.forEach(function (d, j) { d.classList.add(FAIL.indexOf(j) >= 0 ? 'no' : 'ok'); });
+      note.textContent = L('Les tests cachés jugent chaque tentative', 'The hidden tests check every attempt');
+      await wait(1600);
+      dots.forEach(function (d) { if (d.classList.contains('no')) d.classList.add('gone'); });
+      setC('<b>1 380</b> ' + L('traces gardées', 'traces kept')); count.classList.add('good');
+      note.textContent = L('Seules les traces qui passent tous les tests deviennent le dataset SFT', 'Only traces that pass every test become the SFT dataset');
+      await wait(2800); count.classList.remove('good');
+    });
+  }
+
+  /* ------------------------------------------------------------ 12. three training signals */
+  function trainingSignals(root) {
+    var cols = [
+      ['SFT', L('Un modèle plus fort', 'A stronger model'), L('Ses traces à recopier', 'Its traces to copy')],
+      [L('Distillation', 'Distillation'), L('Notre modèle', 'Our model'), L('La probabilité du professeur pour chaque token', 'The teacher\'s probability for every token')],
+      ['RL', L('Notre modèle', 'Our model'), L('Une récompense par rollout', 'One reward per rollout')],
+    ];
+    var wrap = el('div', 'vz-lanes vz-three');
+    var lanes = cols.map(function (c) {
+      var x = el('div', 'vz-lane', '<small>' + c[0] + '</small><div class="vz-sig"><span class="q">' + L('Qui écrit les rollouts', 'Who writes the rollouts') +
+        '</span><span class="a">' + c[1] + '</span></div><div class="vz-sig"><span class="q">' + L('Ce que reçoit le trainer', 'What the trainer gets') + '</span><span class="a v">' + c[2] + '</span></div>');
+      wrap.appendChild(x); return x;
+    });
+    root.appendChild(wrap);
+    loop(root, async function () {
+      lanes.forEach(function (x) { x.classList.remove('in', 'on'); });
+      for (var i = 0; i < lanes.length; i++) { lanes[i].classList.add('in', 'on'); await wait(1900); lanes[i].classList.remove('on'); }
+      await wait(900);
+    });
+  }
+
   var VIZ = { 'agent-loop': agentLoop, summarization: summarization, 'human-in-the-loop': hitl,
-    'text-to-object': textToObject, 'schema-flow': schemaFlow, nested: nested, 'validation-gate': validationGate, 'labels-vs-check': labelsVsCheck };
+    'text-to-object': textToObject, 'schema-flow': schemaFlow, nested: nested, 'validation-gate': validationGate, 'labels-vs-check': labelsVsCheck,
+    'agent-rollout': agentRollout, 'loss-mask': lossMask, 'rejection-sampling': rejectionSampling, 'training-signals': trainingSignals };
   document.querySelectorAll('.viz[data-viz]').forEach(function (root) {
     var fn = VIZ[root.dataset.viz]; if (fn) fn(root);
   });

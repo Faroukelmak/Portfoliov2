@@ -7,6 +7,17 @@
   <description>Ideas, notes and discoveries.</description>
   <language>en</language>
   <item>
+    <title>How you train an AI agent, explained with the Hugging Face course</title>
+    <link>https://faroukelmak.vercel.app/en/blog/entrainer-un-agent/</link>
+    <guid>https://faroukelmak.vercel.app/en/blog/entrainer-un-agent/</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description>An agent doesn't produce one answer but a loop of tool calls. What that changes for training, from the trace to the loss mask, and what a first fine-tune on a stronger model's traces actually gives.</description>
+    <category>Agents</category>
+    <category>Post-training</category>
+    <category>SFT</category>
+    <category>Hugging Face</category>
+  </item>
+  <item>
     <title>LangChain middleware explained with two concrete examples</title>
     <link>https://faroukelmak.vercel.app/en/blog/langchain-middleware/</link>
     <guid>https://faroukelmak.vercel.app/en/blog/langchain-middleware/</guid>
