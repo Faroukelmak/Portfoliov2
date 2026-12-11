@@ -280,28 +280,28 @@
   function agentRollout(root) {
     var lane = el('div', 'vz-hitl vz-roll');
     var rows = [
-      ['', ICON.user, L('Tâche', 'Task'), L('Écris une fonction qui repère les nombres non premiers', 'Write a function that identifies non-prime numbers')],
-      ['', ICON.bot, L('Modèle', 'Model'), '<code>run_python(def is_not_prime(n) ... math.sqrt(n) ...)</code>'],
-      ['err', ICON.tool, L('Outil', 'Tool'), '<code>NameError: name \'math\' is not defined</code>'],
-      ['', ICON.bot, L('Modèle', 'Model'), '<code>run_python(import math ...)</code>'],
-      ['ok', ICON.tool, L('Outil', 'Tool'), '<code>False True</code>'],
-      ['', ICON.bot, L('Modèle', 'Model'), L('La fonction marche sur les exemples', 'The function works on the examples')],
+      ['', ICON.user, L('Utilisateur', 'User'), L('Je prends un parapluie demain à Lyon&nbsp;?', 'Should I take an umbrella in Lyon tomorrow?')],
+      ['', ICON.bot, L('Modèle', 'Model'), L('Je demande la météo', 'I ask for the weather') + ' <code>meteo("Lyonn")</code>'],
+      ['err', ICON.tool, L('Outil météo', 'Weather tool'), L('Erreur, ville introuvable', 'Error, city not found')],
+      ['', ICON.bot, L('Modèle', 'Model'), L('Je corrige la faute', 'I fix the typo') + ' <code>meteo("Lyon")</code>'],
+      ['ok', ICON.tool, L('Outil météo', 'Weather tool'), L('Pluie, 80&nbsp;%', 'Rain, 80%')],
+      ['', ICON.bot, L('Modèle', 'Model'), L('Oui, prends un parapluie', 'Yes, take an umbrella')],
     ];
     var cards = rows.map(function (r) {
       var c = el('div', 'vz-card ' + r[0], '<span class="vz-ic">' + r[1] + '</span><div><small>' + r[2] + '</small>' + r[3] + '</div>');
       lane.appendChild(c); return c;
     });
-    var rew = el('div', 'vz-card vz-reward', '<span class="vz-ic">' + ICON.check + '</span><div><small>' + L('Récompense', 'Reward') +
-      '</small>' + L('Les tests cachés tournent après le dernier tour', 'The hidden tests run after the last turn') + '</div>');
+    var rew = el('div', 'vz-card vz-reward', '<span class="vz-ic">' + ICON.check + '</span><div><small>' + L('Note', 'Score') +
+      '</small>' + L('La réponse finale est juste, la note arrive seulement maintenant', 'The final answer is right, the score only arrives now') + '</div>');
     lane.appendChild(rew);
     var tag = el('div', 'vz-note', '');
     root.append(lane, tag);
     loop(root, async function () {
       cards.concat(rew).forEach(function (c) { c.classList.remove('in', 'live'); }); tag.textContent = '';
       for (var i = 0; i < cards.length; i++) {
-        cards[i].classList.add('in', 'live'); await wait(i === 2 ? 1400 : 950); cards[i].classList.remove('live');
+        cards[i].classList.add('in', 'live'); await wait(i === 2 ? 1500 : 1000); cards[i].classList.remove('live');
       }
-      tag.textContent = L('Ces six messages forment la trajectoire', 'These six messages form the trajectory');
+      tag.textContent = L('Tout cet échange forme une trace', 'This whole exchange is one trace');
       await wait(1300);
       rew.classList.add('in', 'live'); await wait(2400); rew.classList.remove('live');
     });
@@ -310,28 +310,28 @@
   /* ------------------------------------------------------------ 10. loss mask */
   function lossMask(root) {
     var lines = [
-      ['ctx', '&lt;|im_start|&gt;system', '# Tools ... run_python ...'],
-      ['ctx', '&lt;|im_start|&gt;user', 'Task: Write a function to find the shared elements ...'],
-      ['mdl', '&lt;|im_start|&gt;assistant', '&lt;tool_call&gt;{"name": "run_python", ...}&lt;/tool_call&gt;'],
-      ['ctx', '&lt;|im_start|&gt;user', '&lt;tool_response&gt;(4, 5)&lt;/tool_response&gt;'],
-      ['mdl', '&lt;|im_start|&gt;assistant', 'The function returns the shared elements.'],
+      ['ctx', L('Système', 'System'), L('Tu as un outil météo', 'You have a weather tool')],
+      ['ctx', L('Utilisateur', 'User'), L('Je prends un parapluie demain à Lyon&nbsp;?', 'Should I take an umbrella in Lyon tomorrow?')],
+      ['mdl', L('Modèle', 'Model'), 'meteo("Lyon")'],
+      ['ctx', L('Outil', 'Tool'), L('Pluie, 80&nbsp;%', 'Rain, 80%')],
+      ['mdl', L('Modèle', 'Model'), L('Oui, prends un parapluie', 'Yes, take an umbrella')],
     ];
     var box = el('div', 'vz-mask');
     var ls = lines.map(function (l) {
       var r = el('div', 'vz-mline ' + l[0], '<span class="h">' + l[1] + '</span><span class="b">' + l[2] + '</span>');
       box.appendChild(r); return r;
     });
-    var legend = el('div', 'vz-mleg', '<span class="k mdl"></span>' + L('appris', 'trained on') + '<span class="k ctx"></span>' + L('contexte, ignoré par la loss', 'context, skipped by the loss'));
+    var legend = el('div', 'vz-mleg', '<span class="it"><span class="k mdl"></span>' + L('le modèle apprend à l\'écrire', 'the model learns to write it') + '</span><span class="it"><span class="k ctx"></span>' + L('le modèle le lit seulement', 'the model only reads it') + '</span>');
     var note = el('div', 'vz-note', '');
     root.append(box, legend, note);
     loop(root, async function () {
       box.classList.remove('masked'); legend.classList.remove('in'); note.textContent = '';
       ls.forEach(function (x) { x.classList.remove('in'); });
-      for (var i = 0; i < ls.length; i++) { ls[i].classList.add('in'); await wait(650); }
-      note.textContent = L('Le modèle ne voit que ce texte', 'The model only sees this text');
+      for (var i = 0; i < ls.length; i++) { ls[i].classList.add('in'); await wait(700); }
+      note.textContent = L('Le modèle reçoit toute la conversation', 'The model receives the whole conversation');
       await wait(1500);
       box.classList.add('masked'); legend.classList.add('in');
-      note.textContent = L('79 tokens appris sur 321', '79 tokens trained on out of 321');
+      note.textContent = L('Mais il n\'est corrigé que sur ses propres lignes', 'But it is only corrected on its own lines');
       await wait(3200);
     });
   }
@@ -339,7 +339,7 @@
   /* ------------------------------------------------------------ 11. rejection sampling */
   function rejectionSampling(root) {
     var head = el('div', 'vz-head');
-    var count = el('span', 'vz-count'); var rule = el('span', 'vz-rule', '464 ' + L('problèmes', 'problems') + ' × <b>4</b>');
+    var count = el('span', 'vz-count'); var rule = el('span', 'vz-rule', '464 ' + L('exercices', 'exercises') + ' × <b>4</b>');
     head.append(count, rule);
     var grid = el('div', 'vz-dots');
     var N = 48, FAIL = [3, 9, 14, 17, 22, 27, 30, 35, 38, 41, 44, 47];
@@ -351,14 +351,14 @@
     loop(root, async function () {
       dots.forEach(function (d) { d.className = 'vz-dot'; }); note.textContent = ''; setC('<b>0</b> ' + L('tentatives', 'attempts'));
       for (var i = 0; i < N; i++) { dots[i].classList.add('in'); if (i % 4 === 3) { setC('<b>' + Math.round((i + 1) / N * 1856) + '</b> ' + L('tentatives', 'attempts')); await wait(70); } }
-      note.textContent = L('Le professeur Qwen3-32B a tenté chaque problème 4 fois', 'The Qwen3-32B teacher tried each problem 4 times');
+      note.textContent = L('Le gros modèle tente chaque exercice 4 fois', 'The big model tries each exercise 4 times');
       await wait(1400);
       dots.forEach(function (d, j) { d.classList.add(FAIL.indexOf(j) >= 0 ? 'no' : 'ok'); });
-      note.textContent = L('Les tests cachés jugent chaque tentative', 'The hidden tests check every attempt');
+      note.textContent = L('Des tests automatiques vérifient chaque essai', 'Automatic tests check every attempt');
       await wait(1600);
       dots.forEach(function (d) { if (d.classList.contains('no')) d.classList.add('gone'); });
-      setC('<b>1 380</b> ' + L('traces gardées', 'traces kept')); count.classList.add('good');
-      note.textContent = L('Seules les traces qui passent tous les tests deviennent le dataset SFT', 'Only traces that pass every test become the SFT dataset');
+      setC('<b>1 380</b> ' + L('exemples gardés', 'examples kept')); count.classList.add('good');
+      note.textContent = L('On ne garde que les essais réussis, ce sont les exemples à imiter', 'Only the successful attempts are kept, they become the examples to imitate');
       await wait(2800); count.classList.remove('good');
     });
   }
@@ -366,14 +366,14 @@
   /* ------------------------------------------------------------ 12. three training signals */
   function trainingSignals(root) {
     var cols = [
-      ['SFT', L('Un modèle plus fort', 'A stronger model'), L('Ses traces à recopier', 'Its traces to copy')],
-      [L('Distillation', 'Distillation'), L('Notre modèle', 'Our model'), L('La probabilité du professeur pour chaque token', 'The teacher\'s probability for every token')],
-      ['RL', L('Notre modèle', 'Our model'), L('Une récompense par rollout', 'One reward per rollout')],
+      [L('Imiter', 'Imitate'), L('Un modèle plus fort travaille', 'A stronger model works'), L('Notre modèle recopie ses traces', 'Our model copies its traces')],
+      [L('Être corrigé', 'Get corrected'), L('Notre modèle travaille', 'Our model works'), L('Le professeur dit, mot par mot, ce qu\'il aurait écrit', 'The teacher says, word by word, what it would have written')],
+      [L('Essayer', 'Try'), L('Notre modèle travaille seul', 'Our model works alone'), L('Une note à la fin de chaque essai', 'A score at the end of each attempt')],
     ];
     var wrap = el('div', 'vz-lanes vz-three');
     var lanes = cols.map(function (c) {
-      var x = el('div', 'vz-lane', '<small>' + c[0] + '</small><div class="vz-sig"><span class="q">' + L('Qui écrit les rollouts', 'Who writes the rollouts') +
-        '</span><span class="a">' + c[1] + '</span></div><div class="vz-sig"><span class="q">' + L('Ce que reçoit le trainer', 'What the trainer gets') + '</span><span class="a v">' + c[2] + '</span></div>');
+      var x = el('div', 'vz-lane', '<small>' + c[0] + '</small><div class="vz-sig"><span class="q">' + L('Qui fait la tâche', 'Who does the task') +
+        '</span><span class="a">' + c[1] + '</span></div><div class="vz-sig"><span class="q">' + L('D\'où vient la leçon', 'Where the lesson comes from') + '</span><span class="a v">' + c[2] + '</span></div>');
       wrap.appendChild(x); return x;
     });
     root.appendChild(wrap);

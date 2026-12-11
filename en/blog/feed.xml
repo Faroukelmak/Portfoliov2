@@ -7,14 +7,14 @@
   <description>Ideas, notes and discoveries.</description>
   <language>en</language>
   <item>
-    <title>How you train an AI agent, explained with the Hugging Face course</title>
+    <title>How you teach a model to use tools</title>
     <link>https://faroukelmak.vercel.app/en/blog/entrainer-un-agent/</link>
     <guid>https://faroukelmak.vercel.app/en/blog/entrainer-un-agent/</guid>
     <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
-    <description>An agent doesn't produce one answer but a loop of tool calls. What that changes for training, from the trace to the loss mask, and what a first fine-tune on a stronger model's traces actually gives.</description>
+    <description>A model that searches the web or calls an API is really just writing text. How you teach it to do that well, explained simply with the Hugging Face course on training agents.</description>
     <category>Agents</category>
+    <category>LLM</category>
     <category>Post-training</category>
-    <category>SFT</category>
     <category>Hugging Face</category>
   </item>
   <item>

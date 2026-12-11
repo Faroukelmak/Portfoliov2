@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Comment on entraîne un agent IA, expliqué avec le cours de Hugging Face · Farouk El Makhchoune</title>
-<meta name="description" content="Un agent ne produit pas une réponse mais une boucle d'appels d'outils. Ce que ça change pour l'entraînement, de la trace au masque de loss, et ce que donne un premier fine-tuning sur des traces d'un modèle plus fort.">
+<title>Comment on apprend à un modèle à utiliser des outils · Farouk El Makhchoune</title>
+<meta name="description" content="Un modèle qui cherche sur le web ou appelle une API ne fait en réalité qu'écrire du texte. Comment on lui apprend à bien le faire, expliqué simplement avec le cours de Hugging Face sur l'entraînement des agents.">
 <link rel="canonical" href="https://faroukelmak.vercel.app/blog/entrainer-un-agent/">
 <link rel="alternate" hreflang="fr" href="https://faroukelmak.vercel.app/blog/entrainer-un-agent/">
 <link rel="alternate" hreflang="en" href="https://faroukelmak.vercel.app/en/blog/entrainer-un-agent/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Comment on entraîne un agent IA, expliqué avec le cours de Hugging Face · Farouk El Makhchoune">
-<meta property="og:description" content="Un agent ne produit pas une réponse mais une boucle d'appels d'outils. Ce que ça change pour l'entraînement, de la trace au masque de loss, et ce que donne un premier fine-tuning sur des traces d'un modèle plus fort.">
+<meta property="og:title" content="Comment on apprend à un modèle à utiliser des outils · Farouk El Makhchoune">
+<meta property="og:description" content="Un modèle qui cherche sur le web ou appelle une API ne fait en réalité qu'écrire du texte. Comment on lui apprend à bien le faire, expliqué simplement avec le cours de Hugging Face sur l'entraînement des agents.">
 <meta property="og:url" content="https://faroukelmak.vercel.app/blog/entrainer-un-agent/">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Farouk El Makhchoune">
@@ -24,10 +24,10 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <meta property="article:published_time" content="2026-12-11">
 <meta property="article:tag" content="Agents">
+<meta property="article:tag" content="LLM">
 <meta property="article:tag" content="Post-training">
-<meta property="article:tag" content="SFT">
 <meta property="article:tag" content="Hugging Face">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Comment on entraîne un agent IA, expliqué avec le cours de Hugging Face","description":"Un agent ne produit pas une réponse mais une boucle d'appels d'outils. Ce que ça change pour l'entraînement, de la trace au masque de loss, et ce que donne un premier fine-tuning sur des traces d'un modèle plus fort.","inLanguage":"fr","datePublished":"2026-12-11","author":{"@type":"Person","name":"Farouk El Makhchoune","url":"https://faroukelmak.vercel.app"},"mainEntityOfPage":"https://faroukelmak.vercel.app/blog/entrainer-un-agent/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Comment on apprend à un modèle à utiliser des outils","description":"Un modèle qui cherche sur le web ou appelle une API ne fait en réalité qu'écrire du texte. Comment on lui apprend à bien le faire, expliqué simplement avec le cours de Hugging Face sur l'entraînement des agents.","inLanguage":"fr","datePublished":"2026-12-11","author":{"@type":"Person","name":"Farouk El Makhchoune","url":"https://faroukelmak.vercel.app"},"mainEntityOfPage":"https://faroukelmak.vercel.app/blog/entrainer-un-agent/"}</script>
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -49,154 +49,80 @@
 <main>
   <article class="article">
     <a class="back rise" href="/blog/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Tous les articles</a>
-    <div class="tags rise" style="animation-delay:.05s"><span class="tag">Agents</span><span class="tag">Post-training</span><span class="tag">SFT</span><span class="tag">Hugging Face</span></div>
-    <h1 class="rise" style="animation-delay:.1s">Comment on entraîne un agent IA, expliqué avec le cours de Hugging Face</h1>
-    <p class="lead rise" style="animation-delay:.16s">Un agent ne produit pas une réponse mais une boucle d'appels d'outils. Ce que ça change pour l'entraînement, de la trace au masque de loss, et ce que donne un premier fine-tuning sur des traces d'un modèle plus fort.</p>
+    <div class="tags rise" style="animation-delay:.05s"><span class="tag">Agents</span><span class="tag">LLM</span><span class="tag">Post-training</span><span class="tag">Hugging Face</span></div>
+    <h1 class="rise" style="animation-delay:.1s">Comment on apprend à un modèle à utiliser des outils</h1>
+    <p class="lead rise" style="animation-delay:.16s">Un modèle qui cherche sur le web ou appelle une API ne fait en réalité qu'écrire du texte. Comment on lui apprend à bien le faire, expliqué simplement avec le cours de Hugging Face sur l'entraînement des agents.</p>
     <div class="byline rise" style="animation-delay:.22s">
       <a class="avatar" href="/" aria-label="Farouk El Makhchoune"><img src="/assets/blog/avatar.webp" alt="Farouk El Makhchoune" width="48" height="48"></a>
-      <div><a class="who" href="/">Farouk El Makhchoune</a><div class="meta"><time datetime="2026-12-11">11 déc. 2026</time><span class="sep">·</span>7 min de lecture</div></div>
+      <div><a class="who" href="/">Farouk El Makhchoune</a><div class="meta"><time datetime="2026-12-11">11 déc. 2026</time><span class="sep">·</span>6 min de lecture</div></div>
     </div>
     <div class="prose rise" style="animation-delay:.28s">
-<p>Hugging Face a ouvert un cours gratuit, le <a href="https://huggingface.co/learn/training-agents-course/unit0/introduction" target="_blank" rel="noopener">Training Agents Course</a>, sur une question que beaucoup d&#39;équipes se posent après avoir branché un LLM à des outils. Le modèle se débrouille, mais pas assez bien. Comment le rendre meilleur <strong>dans sa propre boucle d&#39;agent</strong>, et pas seulement sur des réponses isolées ?</p>
-<p>Cet article reprend les idées des unités publiées à ce jour (0 à 2) et les explique pas à pas. Les chiffres viennent tous du cours.</p>
-<h2 id="pourquoi-entrainer-son-propre-agent">Pourquoi entraîner son propre agent</h2>
-<p>On peut très bien utiliser un gros modèle par API. Le cours cite trois raisons de faire autrement.</p>
-<ul>
-<li>Les données ne doivent pas sortir, ou le modèle doit tourner en local.</li>
-<li>À gros volume, un petit modèle coûte beaucoup moins cher par token.</li>
-<li>Sur une tâche étroite, un petit modèle entraîné peut égaler un grand modèle généraliste.</li>
-</ul>
-<h2 id="le-post-training-en-deux-phrases">Le post-training en deux phrases</h2>
-<p>Un modèle <strong>pré-entraîné</strong> a lu énormément de texte et sait prédire le token suivant. Il sait continuer un texte, mais il ne suit pas les instructions et n&#39;utilise pas d&#39;outils de façon fiable.</p>
-<p>Le <strong>post-training</strong> regroupe tout ce qui vient après et le transforme en assistant capable de résoudre des tâches. Trois méthodes dominent, le fine-tuning supervisé (SFT), la distillation et l&#39;apprentissage par renforcement (RL). Les vrais modèles les combinent dans l&#39;ordre qui leur convient.</p>
-<h2 id="ce-qui-change-avec-un-agent">Ce qui change avec un agent</h2>
-<p>Un modèle de chat répond une fois, et cette réponse est l&#39;exemple d&#39;entraînement. Un agent travaille en boucle. Il appelle un outil, lit le résultat, décide de la suite, et recommence jusqu&#39;à répondre sans appeler d&#39;outil.</p>
-<p>L&#39;exemple fil rouge du cours est un petit agent de code. Le modèle est <a href="https://huggingface.co/Qwen/Qwen3-1.7B" target="_blank" rel="noopener">Qwen3-1.7B</a>, les tâches viennent de MBPP (environ 1 000 petits exercices Python avec des tests), et le seul outil est <code>run_python</code>, qui exécute du code dans une session Python persistante.</p>
+<p>Quand un assistant IA cherche sur le web, lance du code ou consulte votre agenda, on a l&#39;impression qu&#39;il « agit ». En réalité, un modèle de langage ne sait faire qu&#39;une chose, écrire du texte. Alors comment les grands labos arrivent-ils à des modèles qui utilisent des outils correctement, plusieurs fois de suite, et qui se rattrapent quand ça rate ?</p>
+<p>Hugging Face vient d&#39;ouvrir un cours gratuit sur ce sujet, le <a href="https://huggingface.co/learn/training-agents-course/unit0/introduction" target="_blank" rel="noopener">Training Agents Course</a>. Cet article en reprend le principe, sans code, avec un exemple du quotidien.</p>
+<h2 id="le-modele-n-39-execute-rien-il-demande">Le modèle n&#39;exécute rien, il demande</h2>
+<p>Prenons un assistant qui a accès à un outil météo. Vous lui demandez si vous devez prendre un parapluie demain à Lyon.</p>
+<p>Le modèle ne va pas sur un site météo. Il écrit simplement, dans un format convenu, une phrase du genre « je veux appeler l&#39;outil météo avec la ville Lyon ». C&#39;est un programme autour du modèle qui lit cette demande, appelle vraiment le service météo, puis recolle le résultat dans la conversation.</p>
+<p>Ce programme autour s&#39;appelle le <strong>harness</strong>. Le modèle plus son harness forment ce qu&#39;on appelle un <strong>agent</strong>. Quand on dit qu&#39;on entraîne un agent, on ne touche ni au harness ni aux outils. On change uniquement le modèle, pour qu&#39;il écrive de meilleures demandes et de meilleures réponses.</p>
+<h2 id="un-agent-ne-repond-pas-une-fois-il-boucle">Un agent ne répond pas une fois, il boucle</h2>
+<p>Un chatbot classique reçoit une question et répond. Un agent, lui, enchaîne les étapes. Il demande un outil, lit le résultat, décide de la suite, et recommence jusqu&#39;à pouvoir répondre.</p>
 <figure class="viz-fig">
 <div class="viz" data-viz="agent-rollout"></div>
-<figcaption>Le premier essai plante, le modèle lit l'erreur et la corrige. La note n'arrive qu'à la toute fin.</figcaption>
+<figcaption>Le premier appel échoue à cause d'une faute de frappe. Le modèle lit l'erreur, corrige, puis répond.</figcaption>
 </figure>
 
-<p>Le deuxième appel ne redéfinit pas <code>is_not_prime</code>, et pourtant ça marche. La fonction avait été créée avant l&#39;erreur et la session la garde, donc importer <code>math</code> suffisait.</p>
-<h2 id="le-vocabulaire-une-fois-pour-toutes">Le vocabulaire, une fois pour toutes</h2>
-<p>Les mots autour des agents sont utilisés de façon floue. Le cours fixe un sens pour chacun.</p>
-<table>
-<thead>
-<tr>
-<th>Terme</th>
-<th>Ce que c&#39;est dans l&#39;exemple</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Modèle</td>
-<td>Qwen3-1.7B, du texte en entrée et du texte en sortie, rien d&#39;autre</td>
-</tr>
-<tr>
-<td>Scaffolding</td>
-<td>Le prompt de la tâche et la description de l&#39;outil <code>run_python</code></td>
-</tr>
-<tr>
-<td>Harness</td>
-<td>La boucle qui appelle le modèle, exécute ses appels d&#39;outil et décide quand s&#39;arrêter (six tours au plus)</td>
-</tr>
-<tr>
-<td>Environnement</td>
-<td>Le serveur qui exécute le code et lance les tests à la fin</td>
-</tr>
-<tr>
-<td>Rollout</td>
-<td>Une exécution de l&#39;agent sur une tâche, du début à la réponse</td>
-</tr>
-<tr>
-<td>Trajectoire</td>
-<td>L&#39;enregistrement de ce rollout, avec chaque message et chaque résultat d&#39;outil</td>
-</tr>
-<tr>
-<td>Trace</td>
-<td>Une trajectoire stockée, en général dans un dataset d&#39;entraînement</td>
-</tr>
-<tr>
-<td>Récompense</td>
-<td>La part des tests passés par la fonction finale</td>
-</tr>
-</tbody></table>
-<p>Entraîner un agent, au sens du cours, veut dire mettre à jour <strong>les poids du modèle</strong> pour qu&#39;il fasse mieux dans ce harness. Le scaffolding, le harness et l&#39;environnement ne bougent pas.</p>
-<h2 id="la-trace-vue-par-le-code-puis-par-le-modele">La trace vue par le code, puis par le modèle</h2>
-<p>Côté code, une trace est une simple liste de messages. La définition de l&#39;outil est passée à part.</p>
-<figure class="code"><figcaption><span>Python</span><button type="button" class="copy-code">Copier</button></figcaption><pre><code class="hljs">messages = [
-    {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;user&quot;</span>,
-     <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;Task: Write a function to find the shared elements &quot;</span>
-                <span class="hljs-string">&quot;from the given two lists.&quot;</span>},
-    {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;assistant&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;tool_calls&quot;</span>: [{
-        <span class="hljs-string">&quot;type&quot;</span>: <span class="hljs-string">&quot;function&quot;</span>,
-        <span class="hljs-string">&quot;function&quot;</span>: {
-            <span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;run_python&quot;</span>,
-            <span class="hljs-string">&quot;arguments&quot;</span>: {<span class="hljs-string">&quot;code&quot;</span>: <span class="hljs-string">&quot;def similar_elements(a, b):\n&quot;</span>
-                                  <span class="hljs-string">&quot;    return tuple(set(a) &amp; set(b))&quot;</span>},
-        },
-    }]},
-    {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;tool&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;(4, 5)\n&quot;</span>},
-    {<span class="hljs-string">&quot;role&quot;</span>: <span class="hljs-string">&quot;assistant&quot;</span>,
-     <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;The function returns the shared elements.&quot;</span>},
-]</code></pre></figure>
-<p>Le modèle, lui, ne voit jamais cette liste. Le <strong>chat template</strong> de son tokenizer la transforme en une seule chaîne de texte, qu&#39;on obtient avec <code>tokenizer.apply_chat_template(messages, tools=tools, tokenize=False)</code>.</p>
-<figure class="code out"><figcaption>Ce que le modèle reçoit (simplifié)</figcaption><pre><code>&lt;|im_start|&gt;system
-# Tools ... run_python ...&lt;|im_end|&gt;
-&lt;|im_start|&gt;user
-Task: Write a function to find the shared elements ...&lt;|im_end|&gt;
-&lt;|im_start|&gt;assistant
-&lt;tool_call&gt;{&quot;name&quot;: &quot;run_python&quot;, &quot;arguments&quot;: {...}}&lt;/tool_call&gt;&lt;|im_end|&gt;
-&lt;|im_start|&gt;user
-&lt;tool_response&gt;(4, 5)&lt;/tool_response&gt;&lt;|im_end|&gt;
-&lt;|im_start|&gt;assistant
-The function returns the shared elements.&lt;|im_end|&gt;</code></pre></figure>
-<p>Trois détails comptent pour l&#39;entraînement. Les outils deviennent une partie du prompt système. Un appel d&#39;outil n&#39;est que du texte JSON entre deux balises, que le harness doit parser. Et le résultat de l&#39;outil revient <strong>dans un tour <code>user</code></strong>, alors que le modèle ne l&#39;a pas écrit.</p>
-<h2 id="apprendre-seulement-de-ce-que-le-modele-a-ecrit">Apprendre seulement de ce que le modèle a écrit</h2>
-<p>Si on entraîne sur toute la chaîne, le modèle apprend aussi à « écrire » les résultats de l&#39;outil, ce qui n&#39;a pas de sens. Il doit apprendre à les lire.</p>
-<p>La solution s&#39;appelle le <strong>masque de loss</strong>. On garde tout le texte en entrée, mais l&#39;erreur n&#39;est calculée que sur les tokens produits par l&#39;assistant.</p>
+<p>Tout cet échange, de la question à la réponse finale, s&#39;appelle une <strong>trace</strong>. C&#39;est la matière première de l&#39;entraînement. On n&#39;apprend plus au modèle à donner une bonne réponse, on lui apprend à mener une bonne trace du début à la fin.</p>
+<p>Remarquez aussi quand arrive la note. On ne sait si l&#39;agent a bien travaillé qu&#39;à la toute fin, quand on vérifie sa réponse. Cette idée va compter plus loin.</p>
+<h2 id="point-de-depart-un-modele-qui-sait-juste-ecrire">Point de départ, un modèle qui sait juste écrire</h2>
+<p>Tout commence par le <strong>pré-entraînement</strong>. Le modèle lit une énorme quantité de texte et apprend à deviner le mot suivant. À ce stade, il sait continuer une phrase, mais il ne sait ni suivre une consigne ni utiliser un outil de façon fiable.</p>
+<p>Tout ce qui vient après s&#39;appelle le <strong>post-training</strong>. C&#39;est là qu&#39;on lui apprend à être un assistant, puis un agent. Les modèles que vous utilisez au quotidien passent tous par cette étape, souvent plusieurs fois.</p>
+<h2 id="le-modele-apprend-seulement-de-ses-propres-lignes">Le modèle apprend seulement de ses propres lignes</h2>
+<p>Pendant l&#39;entraînement, on montre au modèle des traces complètes. Mais toutes les lignes ne se valent pas. La question de l&#39;utilisateur et la réponse de l&#39;outil météo n&#39;ont pas été écrites par le modèle. Il doit apprendre à les <strong>lire</strong>, pas à les inventer.</p>
+<p>On fait donc une chose simple. Le modèle reçoit toute la conversation, mais on ne le corrige que sur les lignes qu&#39;il a lui-même écrites.</p>
 <figure class="viz-fig">
 <div class="viz" data-viz="loss-mask"></div>
-<figcaption>Sur les 321 tokens de cette trace, seuls les 79 écrits par le modèle servent à l'entraînement.</figcaption>
+<figcaption>Les lignes en violet sont celles sur lesquelles le modèle est corrigé. Le reste sert de contexte.</figcaption>
 </figure>
 
-<p>Les 79 tokens n&#39;incluent même pas les en-têtes de rôle, que le template ajoute tout seul. Le reste (prompt système, tâche, résultat de l&#39;outil) sert uniquement de contexte.</p>
-<h2 id="trois-facons-d-39-apprendre-une-seule-forme">Trois façons d&#39;apprendre, une seule forme</h2>
-<p>Toutes les méthodes du cours suivent le même schéma. Des rollouts produisent des trajectoires, et un trainer s&#39;en sert pour mettre à jour les poids. Ce qui change, c&#39;est qui fait les rollouts et quel signal arrive avec.</p>
+<p>Sans ça, le modèle finirait par inventer lui-même des résultats d&#39;outil, par exemple annoncer qu&#39;il pleut sans avoir rien demandé. Dans l&#39;exemple du cours, sur une trace de 321 tokens, seuls 79 servent à corriger le modèle.</p>
+<h2 id="trois-facons-d-39-apprendre">Trois façons d&#39;apprendre</h2>
+<p>Pour comprendre les trois grandes méthodes, imaginez un apprenti cuisinier.</p>
+<ul>
+<li>Il peut <strong>regarder un chef</strong> cuisiner et refaire exactement les mêmes gestes. C&#39;est le fine-tuning supervisé, ou SFT.</li>
+<li>Il peut <strong>cuisiner lui-même</strong> pendant que le chef, à côté, lui dit à chaque geste ce que lui aurait fait. C&#39;est la distillation.</li>
+<li>Il peut <strong>cuisiner seul</strong> et recevoir une note quand le plat est servi. C&#39;est l&#39;apprentissage par renforcement, ou RL.</li>
+</ul>
 <figure class="viz-fig">
 <div class="viz" data-viz="training-signals"></div>
-<figcaption>En SFT on recopie un modèle plus fort, en distillation on suit ses probabilités, en RL le modèle apprend de ses propres essais notés.</figcaption>
+<figcaption>Les trois méthodes ont la même forme. Ce qui change, c'est qui fait la tâche et d'où vient la leçon.</figcaption>
 </figure>
 
-<p>Le RL soulève un problème propre aux agents. La note n&#39;arrive qu&#39;après le dernier tour, et un seul chiffre ne dit pas quel tour a aidé. Savoir à quelle étape attribuer le mérite s&#39;appelle le problème de <strong>credit assignment</strong>.</p>
-<h2 id="premiere-methode-le-sft-sur-les-traces-d-39-un-professeur">Première méthode, le SFT sur les traces d&#39;un professeur</h2>
-<p>Écrire des centaines de traces multi-tours à la main serait long et cher. Le raccourci est de laisser un modèle plus fort faire la tâche et d&#39;enregistrer ce qu&#39;il fait. La recette tient en trois étapes.</p>
-<p><strong>Étape A, choisir un professeur.</strong> Le cours prend <a href="https://huggingface.co/Qwen/Qwen3-32B" target="_blank" rel="noopener">Qwen3-32B</a>, qui obtient 0,873 dans ce harness, contre environ 0,49 pour Qwen3-1.7B. Sa licence Apache 2.0 autorise l&#39;entraînement sur ses sorties, ce qui n&#39;est pas le cas de toutes les API commerciales.</p>
-<p><strong>Étape B, le faire tourner dans le même harness.</strong> Même prompt, même outil, même limite de six tours. Les traces ressemblent alors exactement aux runs qu&#39;on veut obtenir de l&#39;élève.</p>
-<p><strong>Étape C, ne garder que les bons runs.</strong> Chaque problème a des tests. Une trace n&#39;est gardée que si tous passent. C&#39;est le <strong>rejection sampling</strong>.</p>
+<p>Les grands labos combinent ces méthodes. Un modèle passe souvent par une phase d&#39;imitation, puis par du renforcement, parfois en plusieurs tours, et les petits modèles sont souvent distillés à partir de grands.</p>
+<h2 id="comment-on-fabrique-les-exemples-a-imiter">Comment on fabrique les exemples à imiter</h2>
+<p>Pour la première méthode, il faut des milliers de traces réussies. Les écrire à la main serait interminable. L&#39;astuce est de faire travailler un modèle plus gros et plus fort, et d&#39;enregistrer ce qu&#39;il fait.</p>
+<p>Dans le cours, un gros modèle (Qwen3-32B) résout des petits exercices de programmation, et chaque exercice vient avec des tests automatiques. On lui fait tenter chaque exercice quatre fois, et on ne garde que les essais qui passent tous les tests.</p>
 <figure class="viz-fig">
 <div class="viz" data-viz="rejection-sampling"></div>
-<figcaption>464 problèmes d'entraînement, 4 tentatives chacun. Sur 1 856 tentatives, 1 380 passent tous les tests et forment le dataset.</figcaption>
+<figcaption>464 exercices, 4 essais chacun. Sur 1 856 essais, 1 380 réussissent et deviennent les exemples à imiter.</figcaption>
 </figure>
 
-<p>Les problèmes d&#39;entraînement et ceux d&#39;évaluation viennent de splits différents de MBPP. Si l&#39;évaluation fuitait dans les traces, le score monterait sans que le modèle progresse.</p>
-<h2 id="le-resultat-et-ce-qu-39-il-cache">Le résultat, et ce qu&#39;il cache</h2>
-<p>Après environ cinq minutes d&#39;entraînement sur ces 1 380 traces, l&#39;élève passe de 0,480 à 0,719. Le gain est de +0,239, avec un intervalle à 95 % entre +0,194 et +0,283. Il comble environ 60 % de l&#39;écart avec son professeur.</p>
-<figure class="code out"><figcaption>Évaluation dans le même job, 257 problèmes</figcaption><pre><code>Qwen3-1.7B (base)      0.480
-Qwen3-1.7B après SFT   0.719
-gain                  +0.239   [+0.194, +0.283]
-problèmes             139 mieux, 23 moins bien, 95 identiques</code></pre></figure>
-<p>Deux mesures supplémentaires montrent ce que le score seul ne dit pas.</p>
-<p><strong>La récupération après erreur baisse.</strong> Le modèle entraîné fait moins d&#39;erreurs d&#39;outil, mais quand il en fait une, il la corrige moins souvent. Le modèle de base récupère dans 26 à 33 % des cas selon les jobs, le modèle SFT dans 13 à 22 %. La raison est dans les données. Le professeur se trompe rarement, et seulement 4,7 % des traces gardées contiennent une erreur. L&#39;élève n&#39;a presque jamais vu comment se rattraper.</p>
-<p><strong>Le modèle oublie un peu ailleurs.</strong> Sur GSM8K, des problèmes de maths jamais vus pendant l&#39;entraînement, le score passe de 0,838 à 0,796. Mesurer ce qu&#39;on n&#39;a pas entraîné fait partie de l&#39;évaluation.</p>
-<p>Le cours insiste sur une règle simple. Le modèle de base et le modèle entraîné s&#39;évaluent <strong>dans le même job</strong>, sur des problèmes mis de côté, avec le même harness. D&#39;un job à l&#39;autre, un même modèle peut bouger de quelques centièmes sans rien changer.</p>
+<p>Ce tri s&#39;appelle le <strong>rejection sampling</strong>. Les tests jouent le rôle d&#39;un correcteur automatique. C&#39;est pour ça que le code est un terrain d&#39;entraînement idéal, on sait toujours vérifier si la réponse est juste.</p>
+<h2 id="ce-que-ca-donne-et-ce-que-ca-cache">Ce que ça donne, et ce que ça cache</h2>
+<p>Un petit modèle (Qwen3-1.7B) est ensuite entraîné à imiter ces 1 380 traces. Le score mesure la part des tests réussis. Avant, le petit modèle était à environ 48 %. Après à peine cinq minutes d&#39;entraînement, il passe à environ 72 %. Le gros modèle, lui, est à 87 %. Le petit a donc rattrapé une bonne partie de son retard.</p>
+<p>Le cours montre aussi deux effets moins visibles.</p>
+<p><strong>Il se rattrape moins bien après une erreur.</strong> Le modèle entraîné se trompe moins souvent, mais quand il se trompe, il corrige moins bien qu&#39;avant. La raison est logique. Le gros modèle se trompait rarement, donc presque aucun exemple ne montrait comment se relever d&#39;une erreur. On apprend mal ce qu&#39;on n&#39;a jamais vu.</p>
+<p><strong>Il oublie un peu le reste.</strong> Sur des problèmes de maths qu&#39;il n&#39;a jamais revus pendant l&#39;entraînement, son score baisse légèrement. Se spécialiser a un coût, et il faut le mesurer.</p>
+<p>C&#39;est exactement pour ça que les labos ne s&#39;arrêtent pas à l&#39;imitation. Avec le renforcement, le modèle apprend de <strong>ses propres essais</strong>, erreurs comprises.</p>
+<h2 id="pourquoi-la-note-a-la-fin-complique-tout">Pourquoi la note à la fin complique tout</h2>
+<p>En renforcement, l&#39;agent ne reçoit sa note qu&#39;une fois la tâche terminée. Pensez à un match de football gagné 1 à 0. On sait que l&#39;équipe a gagné, mais quelle passe, vingt minutes plus tôt, a vraiment fait la différence ?</p>
+<p>C&#39;est le même problème pour un agent qui a fait dix appels d&#39;outils avant de répondre. Trouver quelles étapes méritent le crédit s&#39;appelle le <strong>credit assignment</strong>, et c&#39;est l&#39;une des grandes difficultés de l&#39;entraînement des agents. Les unités suivantes du cours y sont consacrées, avec un environnement isolé pour chaque essai de l&#39;agent.</p>
 <h2 id="les-trois-methodes-cote-a-cote">Les trois méthodes côte à côte</h2>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>SFT</th>
-<th>Distillation</th>
-<th>RL</th>
+<th>Imiter (SFT)</th>
+<th>Être corrigé (distillation)</th>
+<th>Essayer (RL)</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -206,40 +132,34 @@ problèmes             139 mieux, 23 moins bien, 95 identiques</code></pre></fig
 <td><span class="ic ic-no" role="img" aria-label="non"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></td>
 </tr>
 <tr>
-<td>A besoin d&#39;une récompense</td>
+<td>A besoin d&#39;une note automatique</td>
 <td><span class="ic ic-no" role="img" aria-label="non"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></td>
 <td><span class="ic ic-no" role="img" aria-label="non"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></td>
 <td><span class="ic ic-yes" role="img" aria-label="oui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td>
 </tr>
 <tr>
-<td>Le modèle apprend de ses propres essais</td>
+<td>Le modèle apprend de ses propres erreurs</td>
 <td><span class="ic ic-no" role="img" aria-label="non"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></td>
 <td><span class="ic ic-yes" role="img" aria-label="oui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td>
 <td><span class="ic ic-yes" role="img" aria-label="oui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td>
 </tr>
 <tr>
-<td>Signal pour chaque token</td>
+<td>La leçon arrive à chaque mot</td>
 <td><span class="ic ic-yes" role="img" aria-label="oui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td>
 <td><span class="ic ic-yes" role="img" aria-label="oui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></td>
 <td><span class="ic ic-no" role="img" aria-label="non"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></td>
-</tr>
-<tr>
-<td>Unité du cours</td>
-<td>2</td>
-<td>3</td>
-<td>4 à 6</td>
 </tr>
 </tbody></table>
-<h2 id="la-suite-du-cours">La suite du cours</h2>
-<p>Les unités 3 à 7 arrivent progressivement. Distillation on-policy, RL avec GRPO, environnements multi-tours sur de l&#39;analyse de données, entraînement à grande échelle à travers un vrai harness d&#39;agent, puis un projet final sur Qwen3.5-2B.</p>
-<p>Tous les exercices tournent sur les HF Jobs, donc sans GPU personnel. Lire le cours est gratuit, faire tous les exercices des unités 1 à 6 coûte environ 21 à 22,50 dollars de calcul. Un certificat Fundamentals valide un modèle entraîné qui gagne au moins 0,03 sur le modèle de base.</p>
+<h2 id="pour-aller-plus-loin">Pour aller plus loin</h2>
+<p>Le cours de Hugging Face publie ses unités au fur et à mesure. Les prochaines couvrent la distillation, le renforcement, et l&#39;entraînement sur des tâches plus longues, comme analyser des fichiers de données. Les exercices tournent sur les machines de Hugging Face, donc pas besoin de GPU chez soi.</p>
+<p>Si vous retenez une seule chose, retenez celle-ci. Un modèle qui utilise des outils n&#39;a rien de magique. Il a vu énormément de traces, il a été corrigé sur ses propres lignes, et il a été noté sur le résultat final.</p>
 
     </div>
     
     <div class="share">
       <span>Partager</span>
       <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ffaroukelmak.vercel.app%2Fblog%2Fentrainer-un-agent%2F" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://x.com/intent/post?url=https%3A%2F%2Ffaroukelmak.vercel.app%2Fblog%2Fentrainer-un-agent%2F&text=Comment%20on%20entra%C3%AEne%20un%20agent%20IA%2C%20expliqu%C3%A9%20avec%20le%20cours%20de%20Hugging%20Face" target="_blank" rel="noopener">X</a>
+      <a href="https://x.com/intent/post?url=https%3A%2F%2Ffaroukelmak.vercel.app%2Fblog%2Fentrainer-un-agent%2F&text=Comment%20on%20apprend%20%C3%A0%20un%20mod%C3%A8le%20%C3%A0%20utiliser%20des%20outils" target="_blank" rel="noopener">X</a>
       <button type="button" id="copy" data-url="https://faroukelmak.vercel.app/blog/entrainer-un-agent/">Copier le lien</button>
     </div>
     <nav class="pager" aria-label="Autres articles">

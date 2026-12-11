@@ -1,170 +1,111 @@
 ---
-title: How you train an AI agent, explained with the Hugging Face course
+title: How you teach a model to use tools
 date: 2026-12-11
-excerpt: An agent doesn't produce one answer but a loop of tool calls. What that changes for training, from the trace to the loss mask, and what a first fine-tune on a stronger model's traces actually gives.
-tags: [Agents, Post-training, SFT, Hugging Face]
+excerpt: A model that searches the web or calls an API is really just writing text. How you teach it to do that well, explained simply with the Hugging Face course on training agents.
+tags: [Agents, LLM, Post-training, Hugging Face]
 ---
 
-Hugging Face opened a free course, the [Training Agents Course](https://huggingface.co/learn/training-agents-course/unit0/introduction), on a question many teams hit after plugging an LLM into tools. The model copes, but not well enough. How do you make it better **inside its own agent loop**, and not only on isolated answers?
+When an AI assistant searches the web, runs code or checks your calendar, it feels like it "acts". In reality, a language model can only do one thing, write text. So how do the big labs end up with models that use tools correctly, several times in a row, and recover when something fails?
 
-This article goes through the ideas of the units published so far (0 to 2) and explains them step by step. All the numbers come from the course.
+Hugging Face just opened a free course on this, the [Training Agents Course](https://huggingface.co/learn/training-agents-course/unit0/introduction). This article explains the principle, with no code and an everyday example.
 
-## Why train your own agent
+## The model doesn't run anything, it asks
 
-You can perfectly well call a large model through an API. The course gives three reasons to do otherwise.
+Take an assistant that has a weather tool. You ask it whether you should take an umbrella in Lyon tomorrow.
 
-- The data can't leave, or the model has to run locally.
-- At high volume, a small model costs far less per token.
-- On a narrow task, a small trained model can match a large general one.
+The model doesn't visit a weather site. It simply writes, in an agreed format, something like "I want to call the weather tool with the city Lyon". A program around the model reads that request, actually calls the weather service, then pastes the result back into the conversation.
 
-## Post-training in two sentences
+That surrounding program is called the **harness**. The model plus its harness is what we call an **agent**. When people say they train an agent, they don't touch the harness or the tools. Only the model changes, so it writes better requests and better answers.
 
-A **pretrained** model has read a huge amount of text and predicts the next token. It can continue text, but it doesn't follow instructions or use tools reliably.
+## An agent doesn't answer once, it loops
 
-**Post-training** is everything that comes after and turns it into an assistant that solves tasks. Three methods dominate, supervised fine-tuning (SFT), distillation and reinforcement learning (RL). Real models combine them in whatever order suits them.
-
-## What changes with an agent
-
-A chat model answers once, and that answer is the training example. An agent works in a loop. It calls a tool, reads the result, decides what to do next, and starts again until it answers without calling a tool.
-
-The course's running example is a small coding agent. The model is [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), the tasks come from MBPP (about 1,000 short Python exercises with tests), and the only tool is `run_python`, which runs code in a persistent Python session.
+A classic chatbot gets a question and answers. An agent chains steps. It asks for a tool, reads the result, decides what to do next, and starts again until it can answer.
 
 <figure class="viz-fig">
 <div class="viz" data-viz="agent-rollout"></div>
-<figcaption>The first attempt crashes, the model reads the error and fixes it. The score only arrives at the very end.</figcaption>
+<figcaption>The first call fails because of a typo. The model reads the error, fixes it, then answers.</figcaption>
 </figure>
 
-The second call doesn't define `is_not_prime` again, and it still works. The function was created before the error and the session keeps it, so importing `math` was enough.
+That whole exchange, from the question to the final answer, is called a **trace**. It's the raw material of training. You no longer teach the model to give one good answer, you teach it to run a good trace from start to finish.
 
-## The vocabulary, once and for all
+Notice when the score arrives too. You only know whether the agent did well at the very end, when its answer is checked. This idea matters later.
 
-Agent words get used loosely. The course fixes one meaning for each.
+## Starting point, a model that can only write
 
-| Term | What it is in the example |
-|---|---|
-| Model | Qwen3-1.7B, text in and text out, nothing else |
-| Scaffolding | The task prompt and the description of the `run_python` tool |
-| Harness | The loop that calls the model, runs its tool calls and decides when to stop (six turns at most) |
-| Environment | The server that runs the code and the tests at the end |
-| Rollout | One run of the agent on one task, from start to answer |
-| Trajectory | The record of that rollout, with every message and every tool result |
-| Trace | A stored trajectory, usually in a training dataset |
-| Reward | The share of tests the final function passes |
+Everything starts with **pretraining**. The model reads a huge amount of text and learns to guess the next word. At that stage it can continue a sentence, but it can't follow instructions or use a tool reliably.
 
-Training an agent, in the course's sense, means updating **the model's weights** so it does better inside that harness. The scaffolding, the harness and the environment don't change.
+Everything that comes after is called **post-training**. That's where it learns to be an assistant, then an agent. The models you use every day all go through this stage, often several times.
 
-## The trace seen by your code, then by the model
+## The model only learns from its own lines
 
-On the code side, a trace is a plain list of messages. The tool definition is passed separately.
+During training, the model is shown complete traces. But not every line is equal. The user's question and the weather tool's answer weren't written by the model. It has to learn to **read** them, not to make them up.
 
-```python
-messages = [
-    {"role": "user",
-     "content": "Task: Write a function to find the shared elements "
-                "from the given two lists."},
-    {"role": "assistant", "content": "", "tool_calls": [{
-        "type": "function",
-        "function": {
-            "name": "run_python",
-            "arguments": {"code": "def similar_elements(a, b):\n"
-                                  "    return tuple(set(a) & set(b))"},
-        },
-    }]},
-    {"role": "tool", "content": "(4, 5)\n"},
-    {"role": "assistant",
-     "content": "The function returns the shared elements."},
-]
-```
-
-The model never sees this list. The **chat template** in its tokenizer turns it into one string, which you get with `tokenizer.apply_chat_template(messages, tools=tools, tokenize=False)`.
-
-```output What the model receives (simplified)
-<|im_start|>system
-# Tools ... run_python ...<|im_end|>
-<|im_start|>user
-Task: Write a function to find the shared elements ...<|im_end|>
-<|im_start|>assistant
-<tool_call>{"name": "run_python", "arguments": {...}}</tool_call><|im_end|>
-<|im_start|>user
-<tool_response>(4, 5)</tool_response><|im_end|>
-<|im_start|>assistant
-The function returns the shared elements.<|im_end|>
-```
-
-Three details matter for training. The tools become part of the system prompt. A tool call is just JSON text between two tags, which the harness has to parse. And the tool result comes back **inside a `user` turn**, even though the model didn't write it.
-
-## Learning only from what the model wrote
-
-Train on the whole string and the model also learns to "write" the tool results, which makes no sense. It has to learn to read them.
-
-The fix is called a **loss mask**. All the text stays in the input, but the error is only computed on the tokens the assistant produced.
+So you do something simple. The model receives the whole conversation, but it's only corrected on the lines it wrote itself.
 
 <figure class="viz-fig">
 <div class="viz" data-viz="loss-mask"></div>
-<figcaption>Of the 321 tokens in this trace, only the 79 written by the model are used for training.</figcaption>
+<figcaption>The purple lines are the ones the model is corrected on. The rest is context.</figcaption>
 </figure>
 
-The 79 tokens don't even include the role headers, which the template adds on its own. Everything else (system prompt, task, tool result) is context only.
+Without this, the model would end up inventing tool results itself, for example announcing rain without asking anything. In the course example, out of a 321-token trace, only 79 tokens are used to correct the model.
 
-## Three ways to learn, one shape
+## Three ways to learn
 
-Every method in the course follows the same pattern. Rollouts produce trajectories, and a trainer uses them to update the weights. What changes is who runs the rollouts and which signal comes with them.
+To understand the three main methods, picture an apprentice cook.
+
+- They can **watch a chef** cook and repeat exactly the same moves. That's supervised fine-tuning, or SFT.
+- They can **cook themselves** while the chef, standing next to them, says at every move what they would have done. That's distillation.
+- They can **cook alone** and get a score when the dish is served. That's reinforcement learning, or RL.
 
 <figure class="viz-fig">
 <div class="viz" data-viz="training-signals"></div>
-<figcaption>SFT copies a stronger model, distillation follows its probabilities, RL learns from the model's own scored attempts.</figcaption>
+<figcaption>The three methods share the same shape. What changes is who does the task and where the lesson comes from.</figcaption>
 </figure>
 
-RL raises a problem specific to agents. The score only arrives after the last turn, and one number doesn't say which turn helped. Working out which step deserves the credit is called the **credit assignment** problem.
+Big labs combine these methods. A model often goes through an imitation phase, then reinforcement, sometimes over several rounds, and small models are often distilled from large ones.
 
-## First method, SFT on a teacher's traces
+## How the examples to imitate are made
 
-Writing hundreds of multi-turn traces by hand would be slow and expensive. The shortcut is to let a stronger model do the task and record what it does. The recipe has three steps.
+The first method needs thousands of successful traces. Writing them by hand would take forever. The trick is to let a bigger, stronger model do the work and record what it does.
 
-**Step A, pick a teacher.** The course uses [Qwen3-32B](https://huggingface.co/Qwen/Qwen3-32B), which scores 0.873 in this harness, against about 0.49 for Qwen3-1.7B. Its Apache 2.0 license allows training on its outputs, which isn't true of every commercial API.
-
-**Step B, run it in the same harness.** Same prompt, same tool, same six-turn limit. The traces then look exactly like the runs you want from the student.
-
-**Step C, keep only the good runs.** Every problem has tests. A trace is kept only if all of them pass. This is **rejection sampling**.
+In the course, a large model (Qwen3-32B) solves small programming exercises, and every exercise comes with automatic tests. It tries each exercise four times, and only the attempts that pass every test are kept.
 
 <figure class="viz-fig">
 <div class="viz" data-viz="rejection-sampling"></div>
-<figcaption>464 training problems, 4 attempts each. Out of 1,856 attempts, 1,380 pass every test and become the dataset.</figcaption>
+<figcaption>464 exercises, 4 attempts each. Out of 1,856 attempts, 1,380 succeed and become the examples to imitate.</figcaption>
 </figure>
 
-Training and evaluation problems come from different MBPP splits. If evaluation problems leaked into the traces, the score would go up without the model getting better.
+This filtering is called **rejection sampling**. The tests act as an automatic grader. That's why code is such a good training ground, you can always check whether the answer is right.
 
-## The result, and what it hides
+## What it gives, and what it hides
 
-After about five minutes of training on those 1,380 traces, the student goes from 0.480 to 0.719. The gain is +0.239, with a 95% interval between +0.194 and +0.283. It closes about 60% of the gap to its teacher.
+A small model (Qwen3-1.7B) is then trained to imitate those 1,380 traces. The score measures the share of tests passed. Before, the small model was at about 48%. After barely five minutes of training, it reaches about 72%. The large model is at 87%. The small one closed a good part of the gap.
 
-```output Evaluation in the same job, 257 problems
-Qwen3-1.7B (base)        0.480
-Qwen3-1.7B after SFT     0.719
-gain                    +0.239   [+0.194, +0.283]
-problems                139 better, 23 worse, 95 tied
-```
+The course also shows two less visible effects.
 
-Two extra measurements show what the score alone doesn't.
+**It recovers less well after an error.** The trained model makes mistakes less often, but when it does, it fixes them less well than before. The reason makes sense. The large model rarely made mistakes, so almost no example showed how to recover from one. You learn badly what you've never seen.
 
-**Recovery after an error drops.** The trained model makes fewer tool errors, but when it makes one, it fixes it less often. The base model recovers in 26 to 33% of cases depending on the job, the SFT model in 13 to 22%. The reason is in the data. The teacher rarely makes mistakes, and only 4.7% of the kept traces contain an error. The student almost never saw how to recover.
+**It forgets a bit of the rest.** On math problems it never saw again during training, its score drops slightly. Specializing has a cost, and you have to measure it.
 
-**The model forgets a little elsewhere.** On GSM8K, math problems never seen in training, the score goes from 0.838 to 0.796. Measuring what you didn't train on is part of the evaluation.
+That's exactly why labs don't stop at imitation. With reinforcement, the model learns from **its own attempts**, mistakes included.
 
-The course insists on one simple rule. Evaluate the base model and the trained model **in the same job**, on held-out problems, with the same harness. From one job to the next, the same model can move by a few hundredths with nothing changed.
+## Why a score at the end makes everything harder
+
+In reinforcement learning, the agent only gets its score once the task is done. Think of a football match won 1 to 0. You know the team won, but which pass, twenty minutes earlier, really made the difference?
+
+It's the same problem for an agent that made ten tool calls before answering. Finding which steps deserve the credit is called **credit assignment**, and it's one of the hard parts of training agents. The next units of the course are dedicated to it, with an isolated environment for every attempt of the agent.
 
 ## The three methods side by side
 
-| | SFT | Distillation | RL |
+| | Imitate (SFT) | Get corrected (distillation) | Try (RL) |
 |---|---|---|---|
 | Needs a stronger model | :yes: | :yes: | :no: |
-| Needs a reward | :no: | :no: | :yes: |
-| The model learns from its own attempts | :no: | :yes: | :yes: |
-| Signal for every token | :yes: | :yes: | :no: |
-| Course unit | 2 | 3 | 4 to 6 |
+| Needs an automatic score | :no: | :no: | :yes: |
+| The model learns from its own mistakes | :no: | :yes: | :yes: |
+| The lesson comes at every word | :yes: | :yes: | :no: |
 
-## What's next in the course
+## Going further
 
-Units 3 to 7 are coming out gradually. On-policy distillation, RL with GRPO, multi-turn environments on data analysis, training at scale through a real agent harness, then a final project on Qwen3.5-2B.
+The Hugging Face course publishes its units as it goes. The next ones cover distillation, reinforcement learning, and training on longer tasks, like analyzing data files. The exercises run on Hugging Face machines, so no GPU is needed at home.
 
-Every exercise runs on HF Jobs, so no personal GPU is needed. Reading the course is free, doing every exercise in Units 1 to 6 costs about $21 to $22.50 of compute. A Fundamentals certificate validates a trained model that gains at least 0.03 over the base model.
+If you remember one thing, make it this. A model that uses tools isn't magic. It has seen a huge number of traces, it has been corrected on its own lines, and it has been scored on the final result.

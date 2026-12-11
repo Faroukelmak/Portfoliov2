@@ -7,14 +7,14 @@
   <description>Idées, notes et découvertes.</description>
   <language>fr</language>
   <item>
-    <title>Comment on entraîne un agent IA, expliqué avec le cours de Hugging Face</title>
+    <title>Comment on apprend à un modèle à utiliser des outils</title>
     <link>https://faroukelmak.vercel.app/blog/entrainer-un-agent/</link>
     <guid>https://faroukelmak.vercel.app/blog/entrainer-un-agent/</guid>
     <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Un agent ne produit pas une réponse mais une boucle d'appels d'outils. Ce que ça change pour l'entraînement, de la trace au masque de loss, et ce que donne un premier fine-tuning sur des traces d'un modèle plus fort.</description>
+    <description>Un modèle qui cherche sur le web ou appelle une API ne fait en réalité qu'écrire du texte. Comment on lui apprend à bien le faire, expliqué simplement avec le cours de Hugging Face sur l'entraînement des agents.</description>
     <category>Agents</category>
+    <category>LLM</category>
     <category>Post-training</category>
-    <category>SFT</category>
     <category>Hugging Face</category>
   </item>
   <item>
