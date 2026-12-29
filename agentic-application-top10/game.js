@@ -62,7 +62,7 @@ function roof(...behind) {
   return el("div", "cut", ...behind, pic("b-roof", "wall"), sign, smoke);
 }
 function building() {
-  document.title = "OWASP Top 10 for AI agents 2026: the game"; const next = CASES.find(c => !save.stars[c.n]); pack(next ? "c" + next.n : "intro");
+  document.title = "OWASP Top 10 for Agentic Applications 2026"; const next = CASES.find(c => !save.stars[c.n]); pack(next ? "c" + next.n : "intro");
   const ticket = c => { const b = btn("ticket" + (c === next ? " next" : "") + (save.stars[c.n] ? " done" : ""), "", () => enter(c, b)); b.append(el("b", "", String(c.n)), el("span", "", c.title), save.stars[c.n] ? stars(save.stars[c.n]) : el("em", "", c === next ? "Start here" : c.when)); return b; };
   const floor = d => { const many = CASES.filter(c => c.dept === d), view = room(d, next); if (many.every(c => save.stars[c.n])) { const s = thing("crown"); s.classList.add("medal"); view.append(s); } return paint(el("section", "floor", view, el("div", "list" + (many.length > 2 ? " wide" : ""), el("h2", "", DEPTS[d].name), ...many.map(ticket))), d); };
   const last = btn("ticket night" + (next ? "" : " next"), "", () => wipe("#221d33", night)); last.append(el("b", "", "★"), el("span", "", "The last night"), el("em", "", save.night != null ? `${save.night} of 10` : next ? "Final round" : "Start here"));
@@ -136,7 +136,7 @@ function credit() {
 // ---- The title screen ----
 // The spy pops up behind the roof and turns one agent after the other. How to stop him is for the game to tell.
 function door() {
-  document.title = "OWASP Top 10 for AI agents 2026: the game"; const h1 = el("h1"); h1.append(el("span", "atk", "Hack"), " ten", el("br"), "AI agents.", el("br"), "Then ", el("span", "def", "save"), " them.");
+  document.title = "OWASP Top 10 for Agentic Applications 2026"; const h1 = el("h1"); h1.append(el("span", "atk", "Hack"), " ten", el("br"), "AI agents.", el("br"), "Then ", el("span", "def", "save"), " them.");
   const wake = () => { sound.wake(); voice.src = SILENCE; voice.play().catch(() => {}); };
   const cards = CASES.map(c => { const b = paint(btn("risk", "", () => { wake(); wipe(DEPTS[c.dept].color, () => open(c)); }), c.dept); b.append(el("span", "on", agent(c.n === 7 ? "chief" : c.scene.mid)), el("span", "plate", el("b", "", String(c.n)), el("span", "", c.owasp))); b.who = b.querySelector(".on"); return b; });
   const start = btn("main big", solved() ? "Continue" : "Start your first day", () => { wake(); wipe("#7c4fd6", building); }, "play"), who = el("div", "peek", spy("mage"));
