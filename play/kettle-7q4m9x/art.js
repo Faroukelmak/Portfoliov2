@@ -11,7 +11,7 @@ function fig(cls, size, ...layers) {
   const f = document.createElement("span"); f.className = "fig " + cls; f.setAttribute("aria-hidden", "true");
   f.style.setProperty("--w", size[0]); f.style.setProperty("--h", size[1]); f.append(...layers); return f;
 }
-export const agent = id => fig("agent", SIZE[id], pic(id, "well"), pic(id + "-hacked", "bad"));
+export const agent = id => fig("agent", SIZE[id], pic(id, "well"), pic(id + "-blink", "blink"), pic(id + "-hacked", "bad"));
 export const person = id => fig("person", SIZE[id], pic(id));
 export const hazel = () => fig("hazel", SIZE.hazel1, pic("hazel1", "shut"), pic("hazel2", "open"), pic("hazel3", "blink"));
 export const thing = name => fig("thing", SIZE["o-" + name], pic("o-" + name));

@@ -34,8 +34,8 @@ export async function wipe(color, change) {
 
 // ---- Things that fly ----
 export async function fly(box, node, from, to, {ms = 620, high = 90, spin = 0} = {}) {
-  if (still || !box.isConnected) return; const b = box.getBoundingClientRect(), [x0, y0] = mid(from), [x1, y1] = mid(to), n = 14, frames = [];
-  for (let i = 0; i <= n; i++) { const k = i / n; frames.push({transform: `translate(${Math.round(x0 - b.left + (x1 - x0) * k)}px,${Math.round(y0 - b.top + (y1 - y0) * k - Math.sin(k * Math.PI) * high)}px) translate(-50%,-50%) rotate(${Math.round(spin * k)}deg)`}); }
+  if (still || !box.isConnected) return; const b = box.getBoundingClientRect(), [x0, y0] = mid(from), [x1, y1] = mid(to), n = 28, frames = [];
+  for (let i = 0; i <= n; i++) { const k = i / n; frames.push({transform: `translate(${(x0 - b.left + (x1 - x0) * k).toFixed(1)}px,${(y0 - b.top + (y1 - y0) * k - Math.sin(k * Math.PI) * high).toFixed(1)}px) translate(-50%,-50%) rotate(${(spin * k + Math.sin(k * 9) * 9 * (1 - k)).toFixed(1)}deg) scale(${(.7 + .3 * Math.min(1, k * 4)).toFixed(2)})`}); }
   const f = document.createElement("div"); f.className = "flying"; f.append(node); box.append(f); const a = f.animate(frames, {duration: ms, easing: "linear", fill: "forwards"});
   const trail = setInterval(() => { const r = f.getBoundingClientRect(), p = document.createElement("i"); p.className = "speck"; p.style.left = r.left - b.left + r.width / 2 + "px"; p.style.top = r.top - b.top + r.height / 2 + "px"; box.append(p); setTimeout(() => p.remove(), 420); }, 45);
   await a.finished.catch(() => {}); clearInterval(trail); f.remove();
