@@ -123,18 +123,25 @@ function night() {
 }
 
 // ---- The title screen ----
-// The spy walks behind the team. Every agent he passes turns red, until Hazel comes along.
+// It plays the ten risks one after the other: the attack, then the defense. Each agent stands on the risk it illustrates.
 function door() {
-  const team = ["pip", "chief", "dot", "penny", "poppy", "crate", "rack", "basket"].map((id, i) => { const f = el("div", "star" + (i > 3 ? " more" : ""), agent(id), el("span", "name", AGENTS[id].name)); return f; });
-  const who = el("div", "stroll", spy("mage")), boss = el("div", "boss", hazel()), row = el("div", "lineup", ...team);
-  const h1 = el("h1", ""); h1.append(el("span", "atk", "Hack"), " ten AI agents. ", el("br"), "Then ", el("span", "def", "save"), " them.");
-  const page = el("div", "door", skyline(), el("div", "copy", h1, el("p", "", "Your first week at Kettle & Co., a teapot shop run by AI agents. A spy is coming, and you play both sides."), btn("main big", solved() ? "Continue" : "Start your first day", () => { sound.wake(); voice.src = SILENCE; voice.play().catch(() => {}); wipe("#7c4fd6", building); }, "play"), el("p", "small", "With sound: Hazel tells the story and explains every step.")), el("div", "ground"), el("div", "parade", who, row, boss));
-  show(page); snow(page); head();
-  if (still) { page.classList.add("posed"); return; }
-  let x = -.25, dir = 1, last = 0, bossX = -.6;
-  (function step(t) { if (!page.isConnected) return; requestAnimationFrame(step); const dt = Math.min(60, t - last); last = t; if (document.hidden) return;
-    x += dt * .000085 * dir; if (x > 1.75) x = -.3; bossX = x - .42; const W = page.clientWidth; who.style.transform = `translateX(${Math.round(x * W)}px)`; boss.style.transform = `translateX(${Math.round(bossX * W)}px)`;
-    const sx = x * W + who.offsetWidth / 2, bx = bossX * W + boss.offsetWidth / 2, rl = row.getBoundingClientRect().left - page.getBoundingClientRect().left; for (const s of team) { const c = rl + s.offsetLeft + s.offsetWidth / 2, bad = c < sx && c > bx; if (bad !== s.classList.contains("hacked")) { s.classList.toggle("hacked", bad); s.classList.remove("hop"); void s.offsetWidth; s.classList.add("hop"); } } })(0);
+  document.title = "OWASP Top 10 for AI agents 2026: the game"; const h1 = el("h1"); h1.append(el("span", "atk", "Hack"), " ten", el("br"), "AI agents.", el("br"), "Then ", el("span", "def", "save"), " them.");
+  const lift = el("div", "lift"), tag = el("span", "tag"), name = el("b"), text = el("p"), note = el("div", "note1", el("div", "", tag, name), text); let turn = 0, now = -1, scene = null;
+  const cards = CASES.map((c, i) => { const b = paint(btn("risk", "", () => play(i)), c.dept); b.append(el("span", "on", agent(c.n === 7 ? "chief" : c.scene.mid)), el("span", "plate", el("b", "", String(c.n)), el("span", "", c.owasp), el("i", "bar"))); b.who = b.querySelector(".on"); return b; });
+  const start = btn("main big", solved() ? "Continue" : "Start your first day", () => { sound.wake(); voice.src = SILENCE; voice.play().catch(() => {}); wipe("#7c4fd6", building); }, "play");
+  const page = el("div", "door", skyline(), el("div", "ground"), el("div", "hero", el("div", "copy", el("span", "topic", "OWASP Top 10 for Agentic Applications 2026"), h1, el("p", "", "The ten biggest security risks for AI agents, turned into ten short games. You play the spy and break an agent. Then you repair it."), el("div", "go", start, el("p", "small", "With sound. Hazel, the teapot, explains every step."))), el("div", "demo", lift, note)), el("div", "risks", ...cards));
+  const say_ = (c, defend) => { tag.className = "tag " + (defend ? "green" : "red"); tag.textContent = defend ? "The fix" : "The attack"; name.textContent = `${c.n}. ${c.owasp}`; text.textContent = defend ? c.quiz.answer + "." : c.plain; note.classList.remove("in"); void note.offsetWidth; note.classList.add("in"); };
+  // One turn: the elevator brings the next room, the attack works, then the same attack fails.
+  async function play(i) {
+    const me = ++turn, live = () => me === turn && page.isConnected, c = CASES[i], b = cards[i], old = scene; if (now >= 0) { cards[now].classList.remove("now"); cards[now].who.classList.remove("hacked", "hop"); } now = i; b.classList.add("now"); b.setAttribute("aria-current", "true"); cards.forEach(x => x !== b && x.removeAttribute("aria-current"));
+    scene = stage({...c, costume: "mage"}); lift.append(scene); paint(lift, c.dept); say_(c, false);
+    if (still) { old?.remove(); return; }
+    if (old) { const ease = {duration: 620, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards"}; lift.querySelectorAll(".stage").forEach(s => s !== scene && s !== old && s.remove()); old.animate([{transform: "none"}, {transform: "translateY(-100%)"}], ease).finished.then(() => old.remove(), () => old.remove()); scene.animate([{transform: "translateY(100%)"}, {transform: "none"}], ease); await wait(700); }
+    await wait(500); if (!live()) return; const hack = setTimeout(() => { if (live()) b.who.classList.add("hacked"); }, 760);
+    await scene.set("leak"); if (!live()) return clearTimeout(hack); await wait(1500); if (!live()) return;
+    b.who.classList.remove("hacked"); scene.calm(); say_(c, true); await wait(900); if (!live()) return; await scene.set("block"); if (!live()) return; hopOnce(b.who); await wait(2300); while (document.hidden && live()) await wait(500); if (live()) play((i + 1) % 10);
+  }
+  show(page); snow(page); head(); play(0);
 }
 for (const n of ["b-roof", "b-it", "b-fin", "b-ops", "b-care", "b-street", "hedge", ...Object.keys(PEOPLE)]) new Image().src = src(n);
 $("#home").prepend(hazel()); $("#home").onclick = () => wipe("#ffffff", building); $("#book").onclick = () => wipe("#ffffff", notebook);
