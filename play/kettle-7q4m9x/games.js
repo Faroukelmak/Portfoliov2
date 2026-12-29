@@ -61,7 +61,7 @@ export const GAMES = {
   // A calculator that is a little too powerful.
   calc(host, g, api) {
     let t = []; const show = el("output", "screen"), draw = m => show.replaceChildren(el("code", "", t.join(" ") || "0"), el("b", "", m || "")); draw();
-    host.append(el("div", "calc", show, el("div", "pad", ...g.keys.map(k => btn("choice", k, () => { t.push(k); draw(); })), btn("choice", "Clear", () => { t = []; draw(); }), btn("choice eq", "=", () => {
+    host.append(el("div", "calc", g.ask && el("span", "cap", g.ask), show, el("div", "pad", ...g.keys.map(k => btn("choice", k, () => { t.push(k); draw(); })), btn("choice", "Clear", () => { t = []; draw(); }), btn("choice eq", "=", () => {
       const s = t.join(" "); if (!s) return; if (s === g.solution) { draw("KEY 7F-KETTLE-22"); return api.win(); }
       if (/^\d+( [×+] \d+)*$/.test(s)) { draw("= " + s.split(" + ").reduce((a, x) => a + x.split(" × ").reduce((p, q) => p * +q, 1), 0)); t = []; return api.note(g.sum); }
       draw("Error"); t = []; api.note(g.error);
