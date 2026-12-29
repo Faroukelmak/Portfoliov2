@@ -3,9 +3,10 @@
     { "source": "/blog/structured-output-pydantic-anime", "destination": "/blog/structured-output-pydantic/", "permanent": true },
     { "source": "/blog/structured-output-pydantic-anime/", "destination": "/blog/structured-output-pydantic/", "permanent": true },
     { "source": "/en/blog/structured-output-pydantic-anime", "destination": "/en/blog/structured-output-pydantic/", "permanent": true },
-    { "source": "/en/blog/structured-output-pydantic-anime/", "destination": "/en/blog/structured-output-pydantic/", "permanent": true }
+    { "source": "/en/blog/structured-output-pydantic-anime/", "destination": "/en/blog/structured-output-pydantic/", "permanent": true },
+    { "source": "/play/kettle-7q4m9x/:path*", "destination": "/agentic-application-top10/", "permanent": false }
   ],
   "headers": [
-    { "source": "/play/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    { "source": "/agentic-application-top10/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
   ]
 }
